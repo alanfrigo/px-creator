@@ -16,6 +16,7 @@ sys.path.insert(0, str(KIT))
 sys.path.insert(0, str(KIT / "examples"))
 
 from hero_anims import FOES, build_foe, build_hero_full
+from iso_park import build_iso
 from pxkit.palette import DATA, write_gpl
 from pxkit.vfxart import all_sheets
 from pxkit.weapons import SHAPES, weapon_sheet
@@ -62,6 +63,8 @@ def build(out: Path) -> dict:
     for name, (img, cw, ch) in all_sheets().items():
         img.save(assets / "vfx" / f"{name}.png")
         manifest["sheets"][f"vfx/{name}.png"] = {"kind": "vfx", "cell": [cw, ch], "name": name}
+
+    manifest["sheets"].update(build_iso(assets / "iso"))
 
     (out / "data").mkdir(exist_ok=True)
     for f in DATA.glob("*.json"):              # the game reads the same data the art was built from

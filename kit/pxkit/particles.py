@@ -108,6 +108,7 @@ class ParticleSystem:
 
     # ------------------------------------------------------------------ draw
     def draw(self, img: Image.Image, ox: int = 0, oy: int = 0):
+        pixels = img.load()
         rng = random.Random(self.frame * 7919)   # flicker must not disturb the emit stream
         n_col = None
         for p in self.items:
@@ -125,4 +126,4 @@ class ParticleSystem:
                     if p.dissolve and ratio > 0.8 and (px + py + self.frame // 2) % 2 == 0:
                         continue
                     if 0 <= px < img.width and 0 <= py < img.height:
-                        img.putpixel((px, py), c)
+                        pixels[px, py] = c

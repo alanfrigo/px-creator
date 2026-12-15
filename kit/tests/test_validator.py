@@ -20,7 +20,7 @@ import creator24
 import creator24_parts
 from build_all import build
 from dog_anims import anims as dog_poses, dog as make_dog
-from pxkit.palette import DATA
+from pxkit.palette import DATA, PALETTE
 from pxkit.validate import check_capture, validate_all
 
 
@@ -94,6 +94,13 @@ def main():
     def prop_silent(o, d):    edit_json(d / "props.json", lambda j: j["props"][2].__setitem__("material", "jelly"))
     def sliding_paws(o, d):   # the body advances 2 px less per pose than the planted paws were drawn for
         add_dog(o, {a: [replace(p, adv=p.adv - 2 if p.adv else 0) for p in v] for a, v in dog_poses().items()})
+    def iso_too_many_colors(o, d):
+        def f(im):
+            for i, c in enumerate(list(PALETTE.values())[:33]):   # 33 palette colours: over the iso budget of 32
+                im.putpixel((20 + i % 11, 20 + i // 11), c + (255,))
+        edit_png(o / "assets/iso/stall_red.png", f)
+    def iso_no_origin(o, d):
+        edit_json(o / "art_manifest.json", lambda j: j["sheets"]["iso/tree.png"].pop("origin"))
 
     defects = [
         ("alpha antialias pixel", antialias, "partial alpha"),
@@ -117,6 +124,8 @@ def main():
         ("prop pointing to a missing sheet", prop_no_sheet, "is not in the manifest"),
         ("prop whose material has no impact effect", prop_silent, "hits would be silent"),
         ("creature whose planted paws slide", sliding_paws, "planted paw slides"),
+        ("isometric frame with 33 colours", iso_too_many_colors, "colours (limit 32)"),
+        ("isometric sheet without an origin", iso_no_origin, "iso sheet without origin"),
     ]
     caught = 0
     for name, plant, needle in defects:

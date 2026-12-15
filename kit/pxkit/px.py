@@ -94,6 +94,7 @@ def render_px(px: PxFile, frame: str, remap: dict | None = None, palette: dict |
     """Rasterise one frame. `remap` swaps colour NAMES (a variant without redrawing)."""
     rows = px.frames[px.frame_index(frame)][1]
     img = Image.new("RGBA", (px.width, px.height), (0, 0, 0, 0))
+    pixels = img.load()
     for y, row in enumerate(rows):
         for x, ch in enumerate(row):
             if ch == ".":
@@ -101,7 +102,7 @@ def render_px(px: PxFile, frame: str, remap: dict | None = None, palette: dict |
             name = px.legend[ch]
             if remap and name in remap:
                 name = remap[name]
-            img.putpixel((x, y), rgba(name, palette))
+            pixels[x, y] = rgba(name, palette)
     return img
 
 

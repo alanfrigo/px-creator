@@ -18,7 +18,7 @@ from PIL import Image
 
 from hero_anims import build_hero
 from pxkit import feel
-from pxkit.draw import blank, put
+from pxkit.draw import blank, put, stamp
 from pxkit.fx import Ctx, Fx
 from pxkit.palette import ART, DATA, PALETTE, rgba
 from pxkit.preview import save_gif, upscale
@@ -36,10 +36,12 @@ def ground() -> Image.Image:
     """Plain ground with sparse detail: calm background, high-contrast actors."""
     g = blank(W + 2 * M, H + 2 * M)
     base, lo, hi, tuft = (rgba(n) for n in ("leaf3", "leaf4", "leaf2", "leaf1"))
+    px = g.load()
+    px = g.load()
     for y in range(g.height):
         for x in range(g.width):
             h = (x * 73856093 ^ y * 19349663) % 100
-            g.putpixel((x, y), lo if h < 6 else hi if h < 14 else tuft if h == 99 else base)
+            px[x, y] = lo if h < 6 else hi if h < 14 else tuft if h == 99 else base
     return g
 
 
@@ -53,11 +55,7 @@ def shadow(img, cx, base_y, rx=6, ry=2, color="leaf4"):
 
 
 def paste(img, spr, x, y):
-    for yy in range(spr.height):
-        for xx in range(spr.width):
-            c = spr.getpixel((xx, yy))
-            if c[3]:
-                put(img, x + xx, y + yy, c)
+    stamp(img, spr, x, y)
 
 
 def flash_sprite(spr, amount):
@@ -66,10 +64,11 @@ def flash_sprite(spr, amount):
         return spr
     out = spr.copy()
     g = rgba("glint")
+    src, dst = spr.load(), out.load()
     for y in range(spr.height):
         for x in range(spr.width):
-            if spr.getpixel((x, y))[3] and (amount >= 1 or (x + y) % 2 == 0):
-                out.putpixel((x, y), g)
+            if src[x, y][3] and (amount >= 1 or (x + y) % 2 == 0):
+                dst[x, y] = g
     return out
 
 
