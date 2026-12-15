@@ -55,7 +55,8 @@ conteúdo, polir um punhado de ações até o fim. Falta de "peso" nunca se reso
 
 ## Usar o kit
 
-Requer Python 3.10+ e `pip install pillow`. Rode a partir de `kit/` com `python -I` (isola o import):
+Requer Python 3.10+ e `pip install pillow`. Rode a partir de `kit/` com `python -I` (isola o import). No macOS/Linux
+o executável costuma ser `python3` (use `python3 -I ...` se `python` não existir):
 
 | Comando | O que faz |
 |---|---|
