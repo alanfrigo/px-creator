@@ -52,7 +52,34 @@ def staff():
     return s
 
 
-SHAPES = {"sword": sword, "axe": axe, "staff": staff}
+def mace():
+    s = []
+    for i in range(-3, 8):
+        s += [(i, 0, "earth3"), (i, 1, "earth4", "d")]
+    for i in range(8, 12):                       # flanged head: a 3-wide block with studs
+        for a in (-2, -1, 0, 1, 2):
+            s.append((i, a, "steel2" if a in (-2, 2) else "steel1" if i == 8 else "steel3"))
+    s += [(12, -1, "steel3"), (12, 0, "glint"), (12, 1, "steel3")]
+    return s
+
+
+def spear():
+    s = []
+    for i in range(-6, 12):
+        s += [(i, 0, "earth2"), (i, 1, "earth4", "d")]
+    s += [(12, 0, "steel1"), (13, -1, "steel2", "d"), (13, 0, "steel1"), (13, 1, "steel3", "d"), (14, 0, "steel1"), (15, 0, "glint")]
+    return s
+
+
+def dagger():
+    s = [(-2, 0, "earth3"), (-1, 0, "earth2"), (0, -1, "steel3"), (0, 0, "earth2"), (0, 1, "steel3")]
+    for i in range(1, 6):
+        s += [(i, 0, "steel1"), (i, 1, "steel3", "d")]
+    s.append((6, 0, "glint"))
+    return s
+
+
+SHAPES = {"sword": sword, "axe": axe, "staff": staff, "mace": mace, "spear": spear, "dagger": dagger}
 
 
 def render_weapon(shape, orient: int, palette: dict | None = None) -> Image.Image:

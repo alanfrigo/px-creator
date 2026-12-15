@@ -1,0 +1,22 @@
+# Rust tunic, 8x4.
+size: 8x4
+legend:
+  K = ink
+  R = rust2
+  r = rust3
+  B = earth3
+frame: s
+KRRRRrrK
+KRRRRrrK
+KRRRRrrK
+KBBBBBBK
+frame: n
+KRRRRrrK
+KRRRrrrK
+KRRRrrrK
+KBBBBBBK
+frame: w
+.KRRrrK.
+.KRRrrK.
+.KRRrrK.
+.KBBBBK.

@@ -1,0 +1,18 @@
+size: 8x3
+legend:
+  K = ink
+  P = steel3
+  d = steel2
+  O = steel2
+frame: idle
+..KPPK..
+..KPdK..
+.KOOOK..
+frame: stepL
+..KPPK..
+.KPK.KdK
+KOOK.KOK
+frame: stepR
+..KPPK..
+.KdK.KPK
+KOK.KOOK

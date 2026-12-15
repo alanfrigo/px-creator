@@ -153,9 +153,44 @@ def all_sheets(pal=None) -> dict:
     sheets = {
         "slash_sword": (slash_sheet(48, 4, 17, 110, 7, pal=pal), 48, 48),
         "slash_axe": (slash_sheet(64, 5, 23, 150, 10, ("glint", "steel1", "steel2", "steel3"), pal=pal), 64, 64),
+        "stab_short": (stab_sheet(32, 3, 4, 14, pal), 32, 32),
+        "stab_long": (stab_sheet(48, 3, 8, 26, pal), 48, 48),
         "hit_flash": (hit_flash(pal), 16, 16),
         "shock_ring": (ring_sheet(48, 5, "stone1", 4, 20, pal=pal), 48, 48),
         "smoke_puff": (smoke_puff(pal=pal), 16, 16),
         "sparkle": (sparkle(pal=pal), 8, 8),
     }
     return sheets
+
+
+def stab_sheet(cell: int, frames: int, start: float, length: float, pal=None) -> Image.Image:
+    """Thrust streak that leaves the TIP of the weapon (8 orientations x frames). A bright head, a tapering body, and a
+    tail that dissolves in a checkerboard. One sheet per reach: a dagger and a spear do not share one."""
+    from .weapons import HEAD
+    pal = pal or PALETTE
+    rows = []
+    c = cell // 2
+    for o in range(8):
+        dx, dy = HEAD[o]
+        row = []
+        for f in range(frames):
+            im = blank(cell, cell)
+            t = (f + 1) / frames
+            head_d = start + length * t
+            tail_d = start + length * max(0.0, t - 0.55)
+            n = int(head_d - tail_d)
+            for k in range(n + 1):
+                d = tail_d + k
+                u = k / max(1, n)
+                x, y = round(c + dx * d), round(c + dy * d)
+                if u < 0.45 and checker(x, y, f):
+                    continue
+                name = "glint" if k >= n - 1 else "steel1" if u > 0.6 else "steel2" if u > 0.3 else "steel3"
+                put(im, x, y, rgba(name, pal))
+                if dx and dy:
+                    put(im, x - dx, y, rgba(name, pal))
+                if u > 0.5 and f < frames - 1:      # a second pixel of width near the head
+                    put(im, x + (-dy if not (dx and dy) else 0), y + (dx if not (dx and dy) else 1), rgba("steel3", pal))
+            row.append(im)
+        rows.append(row)
+    return grid(rows)

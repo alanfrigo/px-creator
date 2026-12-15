@@ -1,0 +1,31 @@
+# Goblin head, 8x7: green skin, yellow eyes, mouth line. Ears are the corners of row 2.
+size: 8x7
+legend:
+  K = ink
+  L = leaf1
+  l = leaf3
+  Y = amber2
+frame: s
+..KKKK..
+.KLLLLK.
+KLLLLLLK
+KLYLLYLK
+KLLKKLLK
+.KlLLlK.
+..KKKK..
+frame: n
+..KKKK..
+.KLLLLK.
+KLLLLLLK
+KLLllLLK
+KLLLLLLK
+.KllllK.
+..KKKK..
+frame: w
+..KKKK..
+.KLLLLK.
+KLLLLLLK
+KLYLLLLK
+KLLKLLLK
+.KlLLlK.
+..KKKK..

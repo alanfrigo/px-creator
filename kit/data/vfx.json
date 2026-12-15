@@ -1,60 +1,1225 @@
 {
-  "_note": "Presentation only. Each effect is a list of independent layers (see pxkit/fx.py). Colours are palette names, light -> dark, at most 4 per preset.",
-  "particles": {
-    "sparks":     {"count_min": 8, "count_max": 12, "shape": "cone", "spread": 70, "speed_min": 70, "speed_max": 150, "up_min": 20, "up_max": 70, "z0": 6, "gravity": 420, "drag": 1.5, "life_min": 0.18, "life_max": 0.38, "colors": ["glint", "amber1", "amber2", "amber4"], "size0": 1, "size1": 1, "bounce": 0.3},
-    "chips":      {"count_min": 6, "count_max": 10, "shape": "cone", "spread": 100, "speed_min": 40, "speed_max": 110, "up_min": 30, "up_max": 90, "z0": 6, "gravity": 380, "drag": 1.0, "life_min": 0.4, "life_max": 0.8, "colors": ["earth1", "earth2", "earth3"], "size0": 2, "size1": 1, "bounce": 0.35},
-    "splinters":  {"count_min": 3, "count_max": 5, "shape": "cone", "spread": 40, "speed_min": 90, "speed_max": 160, "up_min": 10, "up_max": 40, "z0": 6, "gravity": 300, "life_min": 0.25, "life_max": 0.5, "colors": ["earth1", "earth3"], "size0": 1, "size1": 1},
-    "dust":       {"count_min": 5, "count_max": 7, "shape": "area", "radius": 5, "speed_min": 4, "speed_max": 14, "up_min": 6, "up_max": 16, "z0": 2, "gravity": -18, "drag": 1.2, "life_min": 0.35, "life_max": 0.75, "colors": ["stone1", "stone2", "stone3"], "size0": 3, "size1": 2},
-    "stone_chips":{"count_min": 5, "count_max": 8, "shape": "cone", "spread": 90, "speed_min": 40, "speed_max": 100, "up_min": 20, "up_max": 70, "z0": 6, "gravity": 400, "life_min": 0.3, "life_max": 0.6, "colors": ["stone1", "stone2", "stone4"], "size0": 2, "size1": 1, "bounce": 0.3},
-    "blood":      {"count_min": 6, "count_max": 10, "shape": "cone", "spread": 60, "speed_min": 50, "speed_max": 120, "up_min": 20, "up_max": 60, "z0": 6, "gravity": 380, "life_min": 0.3, "life_max": 0.6, "colors": ["blood1", "blood2", "blood3"], "size0": 2, "size1": 1},
-    "bone_frag":  {"count_min": 4, "count_max": 7, "shape": "cone", "spread": 100, "speed_min": 40, "speed_max": 100, "up_min": 30, "up_max": 80, "z0": 6, "gravity": 380, "life_min": 0.4, "life_max": 0.8, "colors": ["bone1", "bone2", "bone3"], "size0": 2, "size1": 1, "bounce": 0.3},
-    "clods":      {"count_min": 5, "count_max": 8, "shape": "cone", "spread": 100, "speed_min": 30, "speed_max": 80, "up_min": 30, "up_max": 80, "z0": 4, "gravity": 380, "life_min": 0.4, "life_max": 0.7, "colors": ["earth2", "earth3", "earth4"], "size0": 2, "size1": 2, "bounce": 0.2},
-    "grass_cut":  {"count_min": 5, "count_max": 8, "shape": "cone", "spread": 120, "speed_min": 30, "speed_max": 70, "up_min": 30, "up_max": 70, "z0": 4, "gravity": 220, "wind": 1.0, "life_min": 0.4, "life_max": 0.8, "colors": ["leaf1", "leaf2", "leaf3"], "size0": 1, "size1": 1},
-    "droplets":   {"count_min": 6, "count_max": 9, "shape": "cone", "spread": 80, "speed_min": 30, "speed_max": 80, "up_min": 60, "up_max": 120, "z0": 2, "gravity": 420, "life_min": 0.3, "life_max": 0.6, "colors": ["water1", "water2", "water3"], "size0": 1, "size1": 1},
-    "embers":     {"count_min": 3, "count_max": 6, "shape": "point", "speed_min": 4, "speed_max": 16, "up_min": 14, "up_max": 36, "z0": 2, "gravity": -30, "drag": 0.5, "wind": 1.0, "flicker": 0.2, "life_min": 0.6, "life_max": 1.2, "colors": ["amber1", "amber2", "amber3", "amber4"], "size0": 1, "size1": 1}
+ "_note": "Presentation only. Each effect is a list of independent layers (see pxkit/fx.py). Colours are palette names, light -> dark, at most 4 per preset.",
+ "particles": {
+  "sparks": {
+   "count_min": 8,
+   "count_max": 12,
+   "shape": "cone",
+   "spread": 70,
+   "speed_min": 70,
+   "speed_max": 150,
+   "up_min": 20,
+   "up_max": 70,
+   "z0": 6,
+   "gravity": 420,
+   "drag": 1.5,
+   "life_min": 0.18,
+   "life_max": 0.38,
+   "colors": [
+    "glint",
+    "amber1",
+    "amber2",
+    "amber4"
+   ],
+   "size0": 1,
+   "size1": 1,
+   "bounce": 0.3
   },
-  "materials": {
-    "_note": "Reference colours for HUD/damage numbers only.",
-    "flesh": "blood2", "bone": "bone1", "wood": "earth2", "stone": "stone2", "metal": "steel2", "water": "water2", "soil": "earth3", "grass": "leaf2"
+  "chips": {
+   "count_min": 6,
+   "count_max": 10,
+   "shape": "cone",
+   "spread": 100,
+   "speed_min": 40,
+   "speed_max": 110,
+   "up_min": 30,
+   "up_max": 90,
+   "z0": 6,
+   "gravity": 380,
+   "drag": 1.0,
+   "life_min": 0.4,
+   "life_max": 0.8,
+   "colors": [
+    "earth1",
+    "earth2",
+    "earth3"
+   ],
+   "size0": 2,
+   "size1": 1,
+   "bounce": 0.35
   },
-  "effects": {
-    "swing.sword": [
-      {"s": "slash_sword", "fps": 36, "orient": true, "layer": "top"},
-      {"snd": "swing_light", "vol": 0.8, "pitch": [0.95, 1.1]}
-    ],
-    "swing.axe": [
-      {"s": "slash_axe", "fps": 30, "orient": true, "layer": "top"},
-      {"snd": "swing_heavy", "vol": 1.0, "pitch": [0.85, 0.95]}
-    ],
-    "impact.weapon.sword": [
-      {"s": "hit_flash", "fps": 40, "layer": "top"},
-      {"p": "sparks", "dir": "hit", "n": 0.7},
-      {"l": "#ffd070", "e": 0.9, "r": 36, "dur": 0.09},
-      {"k": 1.4, "dur": 0.10, "dir": true},
-      {"f": "#ffffff", "a": 0.05, "dur": 0.05},
-      {"snd": "hit_light", "vol": 0.9, "pitch": [0.95, 1.1]}
-    ],
-    "impact.weapon.axe": [
-      {"s": "hit_flash", "fps": 28, "layer": "top"},
-      {"s": "shock_ring", "fps": 22, "layer": "ground"},
-      {"p": "sparks", "dir": "hit", "n": 1.3},
-      {"p": "dust", "dir": "none", "layer": "ground"},
-      {"l": "#ffb050", "e": 1.4, "r": 56, "dur": 0.16},
-      {"k": 4.2, "dur": 0.22, "dir": true},
-      {"f": "#ffffff", "a": 0.12, "dur": 0.08},
-      {"snd": "hit_heavy", "vol": 1.0, "pitch": [0.85, 0.95]}
-    ],
-    "impact.material.wood":  [{"p": "chips", "dir": "hit"}, {"p": "splinters", "dir": "hit", "n": 0.8}, {"p": "dust", "dir": "none", "layer": "ground", "n": 0.6}, {"snd": "hit_wood", "vol": 0.8, "pitch": [0.9, 1.1]}],
-    "impact.material.stone": [{"p": "stone_chips", "dir": "hit"}, {"p": "dust", "dir": "none", "layer": "ground"}, {"p": "sparks", "dir": "hit", "n": 0.4}, {"snd": "hit_stone", "vol": 0.9}],
-    "impact.material.metal": [{"p": "sparks", "dir": "hit", "n": 1.4}, {"s": "shock_ring", "fps": 30, "layer": "ground"}, {"l": "#ffe090", "e": 1.0, "r": 40, "dur": 0.1}, {"snd": "hit_metal", "vol": 1.0, "pitch": [0.9, 1.15]}],
-    "impact.material.flesh": [{"p": "blood", "dir": "hit"}, {"snd": "hit_flesh", "vol": 0.9}],
-    "impact.material.bone":  [{"p": "bone_frag", "dir": "hit"}, {"p": "dust", "dir": "none", "layer": "ground", "n": 0.6}, {"snd": "hit_bone", "vol": 0.9}],
-    "impact.material.soil":  [{"p": "clods", "dir": "hit"}, {"p": "dust", "dir": "none", "layer": "ground"}, {"snd": "hit_soil", "vol": 0.8}],
-    "impact.material.grass": [{"p": "grass_cut", "dir": "hit"}, {"snd": "hit_grass", "vol": 0.7}],
-    "impact.material.water": [{"p": "droplets", "dir": "up"}, {"snd": "hit_water", "vol": 0.8}],
-    "step.grass": [{"p": "dust", "dir": "none", "layer": "ground", "n": 0.3}],
-    "step.stone": [{"p": "dust", "dir": "none", "layer": "ground", "n": 0.4}],
-    "death.generic": [{"p": "dust", "dir": "none", "layer": "ground", "n": 1.2}, {"k": 1.5, "dur": 0.15}, {"snd": "death", "vol": 1.0}],
-    "collect.generic": [{"s": "sparkle", "fps": 14, "layer": "top"}, {"snd": "pickup", "vol": 0.7, "pitch": [1.0, 1.2]}]
+  "splinters": {
+   "count_min": 3,
+   "count_max": 5,
+   "shape": "cone",
+   "spread": 40,
+   "speed_min": 90,
+   "speed_max": 160,
+   "up_min": 10,
+   "up_max": 40,
+   "z0": 6,
+   "gravity": 300,
+   "life_min": 0.25,
+   "life_max": 0.5,
+   "colors": [
+    "earth1",
+    "earth3"
+   ],
+   "size0": 1,
+   "size1": 1
+  },
+  "dust": {
+   "count_min": 5,
+   "count_max": 7,
+   "shape": "area",
+   "radius": 5,
+   "speed_min": 4,
+   "speed_max": 14,
+   "up_min": 6,
+   "up_max": 16,
+   "z0": 2,
+   "gravity": -18,
+   "drag": 1.2,
+   "life_min": 0.35,
+   "life_max": 0.75,
+   "colors": [
+    "stone1",
+    "stone2",
+    "stone3"
+   ],
+   "size0": 3,
+   "size1": 2
+  },
+  "stone_chips": {
+   "count_min": 5,
+   "count_max": 8,
+   "shape": "cone",
+   "spread": 90,
+   "speed_min": 40,
+   "speed_max": 100,
+   "up_min": 20,
+   "up_max": 70,
+   "z0": 6,
+   "gravity": 400,
+   "life_min": 0.3,
+   "life_max": 0.6,
+   "colors": [
+    "stone1",
+    "stone2",
+    "stone4"
+   ],
+   "size0": 2,
+   "size1": 1,
+   "bounce": 0.3
+  },
+  "blood": {
+   "count_min": 6,
+   "count_max": 10,
+   "shape": "cone",
+   "spread": 60,
+   "speed_min": 50,
+   "speed_max": 120,
+   "up_min": 20,
+   "up_max": 60,
+   "z0": 6,
+   "gravity": 380,
+   "life_min": 0.3,
+   "life_max": 0.6,
+   "colors": [
+    "blood1",
+    "blood2",
+    "blood3"
+   ],
+   "size0": 2,
+   "size1": 1
+  },
+  "bone_frag": {
+   "count_min": 4,
+   "count_max": 7,
+   "shape": "cone",
+   "spread": 100,
+   "speed_min": 40,
+   "speed_max": 100,
+   "up_min": 30,
+   "up_max": 80,
+   "z0": 6,
+   "gravity": 380,
+   "life_min": 0.4,
+   "life_max": 0.8,
+   "colors": [
+    "bone1",
+    "bone2",
+    "bone3"
+   ],
+   "size0": 2,
+   "size1": 1,
+   "bounce": 0.3
+  },
+  "clods": {
+   "count_min": 5,
+   "count_max": 8,
+   "shape": "cone",
+   "spread": 100,
+   "speed_min": 30,
+   "speed_max": 80,
+   "up_min": 30,
+   "up_max": 80,
+   "z0": 4,
+   "gravity": 380,
+   "life_min": 0.4,
+   "life_max": 0.7,
+   "colors": [
+    "earth2",
+    "earth3",
+    "earth4"
+   ],
+   "size0": 2,
+   "size1": 2,
+   "bounce": 0.2
+  },
+  "grass_cut": {
+   "count_min": 5,
+   "count_max": 8,
+   "shape": "cone",
+   "spread": 120,
+   "speed_min": 30,
+   "speed_max": 70,
+   "up_min": 30,
+   "up_max": 70,
+   "z0": 4,
+   "gravity": 220,
+   "wind": 1.0,
+   "life_min": 0.4,
+   "life_max": 0.8,
+   "colors": [
+    "leaf1",
+    "leaf2",
+    "leaf3"
+   ],
+   "size0": 1,
+   "size1": 1
+  },
+  "droplets": {
+   "count_min": 6,
+   "count_max": 9,
+   "shape": "cone",
+   "spread": 80,
+   "speed_min": 30,
+   "speed_max": 80,
+   "up_min": 60,
+   "up_max": 120,
+   "z0": 2,
+   "gravity": 420,
+   "life_min": 0.3,
+   "life_max": 0.6,
+   "colors": [
+    "water1",
+    "water2",
+    "water3"
+   ],
+   "size0": 1,
+   "size1": 1
+  },
+  "embers": {
+   "count_min": 3,
+   "count_max": 6,
+   "shape": "point",
+   "speed_min": 4,
+   "speed_max": 16,
+   "up_min": 14,
+   "up_max": 36,
+   "z0": 2,
+   "gravity": -30,
+   "drag": 0.5,
+   "wind": 1.0,
+   "flicker": 0.2,
+   "life_min": 0.6,
+   "life_max": 1.2,
+   "colors": [
+    "amber1",
+    "amber2",
+    "amber3",
+    "amber4"
+   ],
+   "size0": 1,
+   "size1": 1
+  },
+  "bone_dust": {
+   "count_min": 6,
+   "count_max": 9,
+   "shape": "area",
+   "radius": 6,
+   "speed_min": 6,
+   "speed_max": 18,
+   "up_min": 8,
+   "up_max": 20,
+   "z0": 3,
+   "gravity": -14,
+   "drag": 1.2,
+   "life_min": 0.4,
+   "life_max": 0.9,
+   "colors": [
+    "bone1",
+    "bone2",
+    "bone3"
+   ],
+   "size0": 2,
+   "size1": 1
+  },
+  "armor_scrap": {
+   "count_min": 5,
+   "count_max": 8,
+   "shape": "cone",
+   "spread": 130,
+   "speed_min": 40,
+   "speed_max": 110,
+   "up_min": 30,
+   "up_max": 80,
+   "z0": 6,
+   "gravity": 400,
+   "life_min": 0.35,
+   "life_max": 0.7,
+   "colors": [
+    "steel1",
+    "steel2",
+    "steel3"
+   ],
+   "size0": 2,
+   "size1": 1,
+   "bounce": 0.35
+  },
+  "green_blood": {
+   "count_min": 6,
+   "count_max": 9,
+   "shape": "cone",
+   "spread": 70,
+   "speed_min": 50,
+   "speed_max": 120,
+   "up_min": 20,
+   "up_max": 60,
+   "z0": 6,
+   "gravity": 380,
+   "life_min": 0.3,
+   "life_max": 0.6,
+   "colors": [
+    "leaf1",
+    "leaf2",
+    "leaf3"
+   ],
+   "size0": 2,
+   "size1": 1
+  },
+  "warn_sparks": {
+   "count_min": 4,
+   "count_max": 6,
+   "shape": "point",
+   "speed_min": 20,
+   "speed_max": 50,
+   "up_min": 20,
+   "up_max": 50,
+   "z0": 8,
+   "gravity": -10,
+   "drag": 1.0,
+   "life_min": 0.2,
+   "life_max": 0.4,
+   "colors": [
+    "blood1",
+    "blood2",
+    "blood3"
+   ],
+   "size0": 1,
+   "size1": 1,
+   "flicker": 0.2
+  },
+  "landing_dust": {
+   "count_min": 6,
+   "count_max": 9,
+   "shape": "ring",
+   "radius": 4,
+   "speed_min": 14,
+   "speed_max": 34,
+   "up_min": 2,
+   "up_max": 10,
+   "z0": 1,
+   "gravity": -10,
+   "drag": 1.8,
+   "life_min": 0.3,
+   "life_max": 0.6,
+   "colors": [
+    "stone1",
+    "stone2",
+    "stone3"
+   ],
+   "size0": 2,
+   "size1": 1
+  },
+  "ash": {
+   "count_min": 3,
+   "count_max": 5,
+   "shape": "area",
+   "radius": 8,
+   "speed_min": 2,
+   "speed_max": 8,
+   "up_min": 10,
+   "up_max": 24,
+   "z0": 2,
+   "gravity": -20,
+   "wind": 1.0,
+   "life_min": 0.8,
+   "life_max": 1.5,
+   "colors": [
+    "stone2",
+    "stone3",
+    "stone4"
+   ],
+   "size0": 1,
+   "size1": 1,
+   "flicker": 0.15
+  },
+  "leaves": {
+   "count_min": 4,
+   "count_max": 7,
+   "shape": "area",
+   "radius": 9,
+   "speed_min": 6,
+   "speed_max": 18,
+   "up_min": 0,
+   "up_max": 8,
+   "z0": 26,
+   "gravity": 22,
+   "drag": 1.4,
+   "life_min": 0.9,
+   "life_max": 1.6,
+   "colors": [
+    "leaf1",
+    "leaf2",
+    "leaf3"
+   ],
+   "size0": 1,
+   "size1": 1,
+   "wind": 1.0
   }
+ },
+ "materials": {
+  "_note": "Reference colours for HUD/damage numbers only.",
+  "flesh": "blood2",
+  "bone": "bone1",
+  "wood": "earth2",
+  "stone": "stone2",
+  "metal": "steel2",
+  "water": "water2",
+  "soil": "earth3",
+  "grass": "leaf2"
+ },
+ "effects": {
+  "swing.sword": [
+   {
+    "s": "slash_sword",
+    "fps": 36,
+    "orient": true,
+    "layer": "top"
+   },
+   {
+    "snd": "swing_light",
+    "vol": 0.8,
+    "pitch": [
+     0.95,
+     1.1
+    ]
+   }
+  ],
+  "swing.axe": [
+   {
+    "s": "slash_axe",
+    "fps": 30,
+    "orient": true,
+    "layer": "top"
+   },
+   {
+    "snd": "swing_heavy",
+    "vol": 1.0,
+    "pitch": [
+     0.85,
+     0.95
+    ]
+   }
+  ],
+  "impact.weapon.sword": [
+   {
+    "s": "hit_flash",
+    "fps": 40,
+    "layer": "top"
+   },
+   {
+    "p": "sparks",
+    "dir": "hit",
+    "n": 0.7
+   },
+   {
+    "l": "#ffd070",
+    "e": 0.9,
+    "r": 36,
+    "dur": 0.09
+   },
+   {
+    "k": 1.4,
+    "dur": 0.1,
+    "dir": true
+   },
+   {
+    "f": "#ffffff",
+    "a": 0.05,
+    "dur": 0.05
+   },
+   {
+    "snd": "hit_light",
+    "vol": 0.9,
+    "pitch": [
+     0.95,
+     1.1
+    ]
+   }
+  ],
+  "impact.weapon.axe": [
+   {
+    "s": "hit_flash",
+    "fps": 28,
+    "layer": "top"
+   },
+   {
+    "s": "shock_ring",
+    "fps": 22,
+    "layer": "ground"
+   },
+   {
+    "p": "sparks",
+    "dir": "hit",
+    "n": 1.3
+   },
+   {
+    "p": "dust",
+    "dir": "none",
+    "layer": "ground"
+   },
+   {
+    "l": "#ffb050",
+    "e": 1.4,
+    "r": 56,
+    "dur": 0.16
+   },
+   {
+    "k": 4.2,
+    "dur": 0.22,
+    "dir": true
+   },
+   {
+    "f": "#ffffff",
+    "a": 0.12,
+    "dur": 0.08
+   },
+   {
+    "snd": "hit_heavy",
+    "vol": 1.0,
+    "pitch": [
+     0.85,
+     0.95
+    ]
+   }
+  ],
+  "impact.material.wood": [
+   {
+    "p": "chips",
+    "dir": "hit"
+   },
+   {
+    "p": "splinters",
+    "dir": "hit",
+    "n": 0.8
+   },
+   {
+    "p": "dust",
+    "dir": "none",
+    "layer": "ground",
+    "n": 0.6
+   },
+   {
+    "snd": "hit_wood",
+    "vol": 0.8,
+    "pitch": [
+     0.9,
+     1.1
+    ]
+   }
+  ],
+  "impact.material.stone": [
+   {
+    "p": "stone_chips",
+    "dir": "hit"
+   },
+   {
+    "p": "dust",
+    "dir": "none",
+    "layer": "ground"
+   },
+   {
+    "p": "sparks",
+    "dir": "hit",
+    "n": 0.4
+   },
+   {
+    "snd": "hit_stone",
+    "vol": 0.9
+   }
+  ],
+  "impact.material.metal": [
+   {
+    "p": "sparks",
+    "dir": "hit",
+    "n": 1.4
+   },
+   {
+    "s": "shock_ring",
+    "fps": 30,
+    "layer": "ground"
+   },
+   {
+    "l": "#ffe090",
+    "e": 1.0,
+    "r": 40,
+    "dur": 0.1
+   },
+   {
+    "snd": "hit_metal",
+    "vol": 1.0,
+    "pitch": [
+     0.9,
+     1.15
+    ]
+   }
+  ],
+  "impact.material.flesh": [
+   {
+    "p": "blood",
+    "dir": "hit"
+   },
+   {
+    "snd": "hit_flesh",
+    "vol": 0.9
+   }
+  ],
+  "impact.material.bone": [
+   {
+    "p": "bone_frag",
+    "dir": "hit"
+   },
+   {
+    "p": "dust",
+    "dir": "none",
+    "layer": "ground",
+    "n": 0.6
+   },
+   {
+    "snd": "hit_bone",
+    "vol": 0.9
+   }
+  ],
+  "impact.material.soil": [
+   {
+    "p": "clods",
+    "dir": "hit"
+   },
+   {
+    "p": "dust",
+    "dir": "none",
+    "layer": "ground"
+   },
+   {
+    "snd": "hit_soil",
+    "vol": 0.8
+   }
+  ],
+  "impact.material.grass": [
+   {
+    "p": "grass_cut",
+    "dir": "hit"
+   },
+   {
+    "snd": "hit_grass",
+    "vol": 0.7
+   }
+  ],
+  "impact.material.water": [
+   {
+    "p": "droplets",
+    "dir": "up"
+   },
+   {
+    "snd": "hit_water",
+    "vol": 0.8
+   }
+  ],
+  "step.grass": [
+   {
+    "p": "dust",
+    "dir": "none",
+    "layer": "ground",
+    "n": 0.3
+   }
+  ],
+  "step.stone": [
+   {
+    "p": "dust",
+    "dir": "none",
+    "layer": "ground",
+    "n": 0.4
+   }
+  ],
+  "death.generic": [
+   {
+    "p": "dust",
+    "dir": "none",
+    "layer": "ground",
+    "n": 1.2
+   },
+   {
+    "k": 1.5,
+    "dur": 0.15
+   },
+   {
+    "snd": "death",
+    "vol": 1.0
+   }
+  ],
+  "collect.generic": [
+   {
+    "s": "sparkle",
+    "fps": 14,
+    "layer": "top"
+   },
+   {
+    "snd": "pickup",
+    "vol": 0.7,
+    "pitch": [
+     1.0,
+     1.2
+    ]
+   }
+  ],
+  "swing.mace": [
+   {
+    "s": "slash_axe",
+    "fps": 28,
+    "orient": true,
+    "layer": "top"
+   },
+   {
+    "snd": "swing_heavy",
+    "vol": 0.9,
+    "pitch": [
+     0.9,
+     1.0
+    ]
+   }
+  ],
+  "swing.spear": [
+   {
+    "s": "stab_long",
+    "fps": 40,
+    "orient": true,
+    "layer": "top"
+   },
+   {
+    "snd": "swing_light",
+    "vol": 0.8,
+    "pitch": [
+     0.8,
+     0.95
+    ]
+   }
+  ],
+  "swing.dagger": [
+   {
+    "s": "stab_short",
+    "fps": 44,
+    "orient": true,
+    "layer": "top"
+   },
+   {
+    "snd": "swing_light",
+    "vol": 0.6,
+    "pitch": [
+     1.1,
+     1.3
+    ]
+   }
+  ],
+  "impact.weapon.mace": [
+   {
+    "s": "hit_flash",
+    "fps": 30,
+    "layer": "top"
+   },
+   {
+    "s": "shock_ring",
+    "fps": 26,
+    "layer": "ground"
+   },
+   {
+    "p": "stone_chips",
+    "dir": "hit",
+    "n": 0.8
+   },
+   {
+    "p": "dust",
+    "dir": "none",
+    "layer": "ground",
+    "n": 0.8
+   },
+   {
+    "l": "#ffc070",
+    "e": 1.2,
+    "r": 48,
+    "dur": 0.14
+   },
+   {
+    "k": 3.4,
+    "dur": 0.2,
+    "dir": true
+   },
+   {
+    "f": "#ffffff",
+    "a": 0.1,
+    "dur": 0.07
+   },
+   {
+    "snd": "hit_heavy",
+    "vol": 1.0,
+    "pitch": [
+     0.9,
+     1.0
+    ]
+   }
+  ],
+  "impact.weapon.spear": [
+   {
+    "s": "hit_flash",
+    "fps": 40,
+    "layer": "top"
+   },
+   {
+    "p": "sparks",
+    "dir": "hit",
+    "n": 0.9
+   },
+   {
+    "l": "#ffd070",
+    "e": 0.9,
+    "r": 36,
+    "dur": 0.09
+   },
+   {
+    "k": 1.8,
+    "dur": 0.12,
+    "dir": true
+   },
+   {
+    "snd": "hit_light",
+    "vol": 0.9,
+    "pitch": [
+     0.85,
+     1.0
+    ]
+   }
+  ],
+  "impact.weapon.dagger": [
+   {
+    "s": "hit_flash",
+    "fps": 44,
+    "layer": "top"
+   },
+   {
+    "p": "sparks",
+    "dir": "hit",
+    "n": 0.5
+   },
+   {
+    "k": 0.9,
+    "dur": 0.08,
+    "dir": true
+   },
+   {
+    "snd": "hit_light",
+    "vol": 0.7,
+    "pitch": [
+     1.2,
+     1.4
+    ]
+   }
+  ],
+  "impact.tag.skeleton": [
+   {
+    "p": "bone_frag",
+    "dir": "hit",
+    "n": 1.2
+   },
+   {
+    "p": "bone_dust",
+    "dir": "none",
+    "layer": "ground"
+   }
+  ],
+  "impact.tag.goblin": [
+   {
+    "p": "green_blood",
+    "dir": "hit"
+   }
+  ],
+  "impact.tag.knight": [
+   {
+    "p": "armor_scrap",
+    "dir": "hit"
+   },
+   {
+    "p": "sparks",
+    "dir": "hit",
+    "n": 0.8
+   },
+   {
+    "snd": "hit_metal",
+    "vol": 0.8,
+    "pitch": [
+     0.8,
+     0.95
+    ]
+   }
+  ],
+  "telegraph.skeleton": [
+   {
+    "p": "warn_sparks",
+    "dir": "up"
+   },
+   {
+    "snd": "warn",
+    "vol": 0.6,
+    "pitch": [
+     1.0,
+     1.1
+    ]
+   }
+  ],
+  "telegraph.goblin": [
+   {
+    "p": "warn_sparks",
+    "dir": "up",
+    "n": 0.7
+   },
+   {
+    "snd": "warn",
+    "vol": 0.6,
+    "pitch": [
+     1.2,
+     1.3
+    ]
+   }
+  ],
+  "telegraph.knight": [
+   {
+    "p": "warn_sparks",
+    "dir": "up",
+    "n": 1.4
+   },
+   {
+    "snd": "warn",
+    "vol": 0.8,
+    "pitch": [
+     0.8,
+     0.9
+    ]
+   }
+  ],
+  "death.skeleton": [
+   {
+    "p": "bone_frag",
+    "dir": "none",
+    "n": 1.5
+   },
+   {
+    "p": "bone_dust",
+    "dir": "none",
+    "layer": "ground",
+    "n": 1.4
+   },
+   {
+    "k": 1.5,
+    "dur": 0.15
+   },
+   {
+    "snd": "death_bone",
+    "vol": 1.0
+   }
+  ],
+  "death.goblin": [
+   {
+    "p": "green_blood",
+    "dir": "none",
+    "n": 1.3
+   },
+   {
+    "p": "dust",
+    "dir": "none",
+    "layer": "ground"
+   },
+   {
+    "k": 1.2,
+    "dur": 0.12
+   },
+   {
+    "snd": "death_soft",
+    "vol": 0.9
+   }
+  ],
+  "death.knight": [
+   {
+    "p": "armor_scrap",
+    "dir": "none",
+    "n": 1.5
+   },
+   {
+    "p": "sparks",
+    "dir": "none"
+   },
+   {
+    "s": "shock_ring",
+    "fps": 22,
+    "layer": "ground"
+   },
+   {
+    "p": "dust",
+    "dir": "none",
+    "layer": "ground",
+    "n": 1.4
+   },
+   {
+    "k": 3.0,
+    "dur": 0.22
+   },
+   {
+    "snd": "death_metal",
+    "vol": 1.0,
+    "pitch": [
+     0.8,
+     0.9
+    ]
+   }
+  ],
+  "land": [
+   {
+    "p": "landing_dust",
+    "dir": "none",
+    "layer": "ground"
+   },
+   {
+    "k": 0.8,
+    "dur": 0.08
+   },
+   {
+    "snd": "land",
+    "vol": 0.7
+   }
+  ],
+  "dodge": [
+   {
+    "p": "dust",
+    "dir": "back",
+    "layer": "ground",
+    "n": 0.8
+   },
+   {
+    "snd": "roll",
+    "vol": 0.6,
+    "pitch": [
+     0.95,
+     1.05
+    ]
+   }
+  ],
+  "level_up": [
+   {
+    "s": "shock_ring",
+    "fps": 18,
+    "layer": "ground"
+   },
+   {
+    "s": "sparkle",
+    "fps": 14,
+    "layer": "top"
+   },
+   {
+    "p": "embers",
+    "dir": "up",
+    "n": 2.5
+   },
+   {
+    "l": "#ffe080",
+    "e": 1.6,
+    "r": 60,
+    "dur": 0.4
+   },
+   {
+    "f": "#ffe9a0",
+    "a": 0.12,
+    "dur": 0.2
+   },
+   {
+    "snd": "level_up",
+    "vol": 1.0
+   }
+  ],
+  "ambient.ember": [
+   {
+    "p": "embers",
+    "dir": "up",
+    "n": 0.4
+   }
+  ],
+  "ambient.ash": [
+   {
+    "p": "ash",
+    "dir": "up"
+   }
+  ],
+  "step.dirt": [
+   {
+    "p": "dust",
+    "dir": "none",
+    "layer": "ground",
+    "n": 0.35
+   }
+  ],
+  "step.water": [
+   {
+    "p": "droplets",
+    "dir": "up",
+    "n": 0.5
+   },
+   {
+    "snd": "step_water",
+    "vol": 0.5
+   }
+  ],
+  "spawn": [
+   {
+    "s": "smoke_puff",
+    "fps": 12,
+    "layer": "top"
+   },
+   {
+    "p": "dust",
+    "dir": "none",
+    "layer": "ground",
+    "n": 1.2
+   },
+   {
+    "snd": "spawn",
+    "vol": 0.7
+   }
+  ],
+  "impact.tag.tree": [
+   {
+    "p": "leaves",
+    "dir": "none"
+   }
+  ],
+  "prop.creak": [
+   {
+    "p": "splinters",
+    "dir": "hit",
+    "n": 0.8
+   },
+   {
+    "p": "leaves",
+    "dir": "none",
+    "n": 1.6
+   },
+   {
+    "snd": "creak",
+    "vol": 0.8,
+    "pitch": [
+     0.9,
+     1.0
+    ]
+   }
+  ],
+  "prop.fall": [
+   {
+    "p": "dust",
+    "dir": "none",
+    "layer": "ground",
+    "n": 2.2
+   },
+   {
+    "p": "leaves",
+    "dir": "none",
+    "n": 1.4
+   },
+   {
+    "p": "chips",
+    "dir": "none",
+    "n": 0.8
+   },
+   {
+    "k": 2.4,
+    "dur": 0.18
+   },
+   {
+    "snd": "tree_fall",
+    "vol": 1.0,
+    "pitch": [
+     0.9,
+     1.0
+    ]
+   }
+  ],
+  "prop.break": [
+   {
+    "p": "stone_chips",
+    "dir": "none",
+    "n": 1.8
+   },
+   {
+    "p": "dust",
+    "dir": "none",
+    "layer": "ground",
+    "n": 1.4
+   },
+   {
+    "k": 1.6,
+    "dur": 0.14
+   },
+   {
+    "snd": "rock_break",
+    "vol": 1.0,
+    "pitch": [
+     0.9,
+     1.05
+    ]
+   }
+  ],
+  "prop.shred": [
+   {
+    "p": "grass_cut",
+    "dir": "none",
+    "n": 1.6
+   },
+   {
+    "p": "leaves",
+    "dir": "none",
+    "n": 0.8
+   },
+   {
+    "snd": "hit_grass",
+    "vol": 0.8
+   }
+  ]
+ }
 }

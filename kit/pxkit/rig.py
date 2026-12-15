@@ -58,7 +58,9 @@ class Pose:
     lean     px head/torso move toward the facing direction (negative = back)
     head/torso/legs   extra (dx, dy) in screen px; dy=1 on step poses is the 'footfall'
     hand_r/hand_l     (forward, toward-right, up) from the shoulder, in px
-    weapon   (orientation, dx, dy, front) | None ; orientation 0-7 relative to facing, or a compass string "N"
+    weapon   (orientation, dx, dy, front) | None ; orientation 0-7 relative to facing, or a compass string "N",
+             or a dict per drawn direction {"S": .., "N": .., "W": ..} (E is the mirror of W). Use the dict for
+             poses with no single facing-relative meaning: OVERHEAD is 'behind' when facing S but 'up' when facing W.
     grip     'r' | 'l' | 'both'
     dur      ms per frame, for looping cycles
     """
@@ -156,6 +158,8 @@ def render(rig: Rig, direction: str, pose: Pose, palette: dict | None = None) ->
     elif pose.weapon:
         w = list(pose.weapon) + [0, 0, True][len(pose.weapon) - 1:]
         rel, wx, wy, front = w[0], w[1], w[2], w[3]
+        if isinstance(rel, dict):
+            rel = rel[d]
         grip = {"r": hand_r, "l": hand_l, "both": ((hand_r[0] + hand_l[0]) // 2, (hand_r[1] + hand_l[1]) // 2)}[pose.grip]
         o = COMPASS.index(rel) if isinstance(rel, str) else screen_orient(d, rel)
         if front == "auto":

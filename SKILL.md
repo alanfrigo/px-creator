@@ -11,6 +11,27 @@ Esta skill traz **o método** (`references/`) e **uma implementação de referê
 genérico: paleta, peças de arte, armas e receitas de exemplo são só ponto de partida. Para um jogo novo, copie
 `kit/` para o projeto e troque a paleta e as peças pelas do seu jogo; o código, o validador e as regras ficam.
 
+## Começar um jogo: parta do projeto-modelo, não do zero
+
+`kit/godot/` é um **jogo pequeno e jogável** (Godot 4, ~1 300 linhas de GDScript) que já aplica o método inteiro:
+cena em resolução nativa com escala inteira, regras separadas da apresentação, herói sem inércia, ataque por fases com
+tempos do JSON, hit-stop por ator, efeitos do `vfx.json` em camadas, tremor e câmera em pixel inteiro, flash em degraus,
+sombra de contato, telegraph, morte com restos, HUD em pixel e gravação de GIF. Tem também um **cenário por semente**
+(chão em tiles, terra e lago em grade dupla, parede de 47 peças, árvores, pedras e moitas que bloqueiam, apanham e
+quebram, copa em xadrez, água rasa que esconde os pés). Leia `kit/godot/README.md`.
+
+**Quando o pedido for um jogo (de qualquer gênero: fazenda, sobrevivência, masmorra, plataforma vista de cima...):**
+
+1. Copie a pasta `kit/` inteira para o projeto do usuário (por exemplo `<projeto>/kit/`), com `godot/` junto.
+2. Rode `python -I examples/build_all.py godot` e abra `godot/`: confirme que a arena roda **antes** de mudar algo.
+3. Troque o conteúdo, não a arquitetura: paleta (`data/palette.json`), peças (`art/parts`), armas/ferramentas
+   (`data/weapons.json`), efeitos (`data/vfx.json`), e em `sim.gd`/`main.gd` a arena e as ondas pela regra do jogo pedido
+   (plantar, colher, minerar...). Ação nova = evento novo em `sim.gd` + receita em `vfx.json` + animação no rig.
+4. Grave um GIF com `--demo --shots` (ou um modo de demonstração próprio) e **olhe** antes de entregar.
+
+Em outro motor (Unity, GameMaker, web), porte os scripts de `kit/godot/scripts/` um a um: são curtos e cada um diz no
+topo de qual módulo Python ele é a porta.
+
 ## Premissa
 
 A arte estática é simples de propósito. A riqueza vem de **movimento, timing, partículas, luz, som e reação do
@@ -44,6 +65,7 @@ conteúdo, polir um punhado de ações até o fim. Falta de "peso" nunca se reso
    material, personagem, objeto com sombra, demo/GIF). Se o pedido mexer em mecânica, defina os números primeiro
    (`kit/data/weapons.json`) e só depois a apresentação.
 2. **Arte**: `references/arte-nativa.md` (formato `.px`, paleta, geração por código, derivação de quadros).
+   Chão, água, paredes, árvores, pedras e o que quebra: `references/cenario-e-props.md` (código em `kit/pxkit/world.py`).
 3. **Animação**: `references/animacao.md` (peças + poses relativas à direção, fases com pesos, armas em 8
    orientações, ciclos, esquiva, reações, morte). Humanoides e criaturas de quatro patas:
    `references/personagens-e-criaturas.md`.
@@ -64,12 +86,18 @@ o executável costuma ser `python3` (use `python3 -I ...` se `python` não exist
 | `python -I examples/demo_combat.py` | cena completa (golpe leve e pesado num alvo) → `out/combat_polished.gif` e `out/combat_basic_vs_polished.gif` |
 | `python -I examples/peek.py slash sword out/slash.png 8` | folha de contato de uma animação, 4 direções, arma incluída |
 | `python -I examples/peek_sheet.py slash_sword out/s.png 4` | olhar uma folha de VFX/arma ampliada sobre xadrez |
-| `python -I tests/test_validator.py` | planta 18 defeitos e exige que todos sejam pegos (`DEFECTS CAUGHT 18/18`) |
+| `python -I examples/world_preview.py out/world.png` | cena de teste do cenário (chão, terra, lago, parede, objetos) e as folhas dele |
+| `python -I tests/test_validator.py` | planta 21 defeitos e exige que todos sejam pegos (`DEFECTS CAUGHT 21/21`) |
+
+Elenco de exemplo (`kit/art/parts/*.px`, `FOES` em `examples/hero_anims.py`): herói, esqueleto, goblin e cavaleiro.
+Para um inimigo novo, copie as 4 peças de um deles, troque cores e silhueta e registre um item em `FOES`; o
+ataque `strike` já traz o telegraph.
 
 Mapa do kit: `pxkit/px.py` (matriz de texto), `draw.py` (primitivas), `rig.py` (personagem por peças e fases),
 `weapons.py` (8 orientações), `runtime.py` (escolha de quadro por fase/peso), `particles.py` (partículas),
 `vfxart.py` (sprites de efeito), `fx.py` (evento → camadas), `feel.py` (tremor, recuo, flash, hit-stop),
-`validate.py`, `preview.py` (folhas de contato e GIF). Dados em `kit/data/`, peças em `kit/art/`.
+`world.py` (cenário: tiles, grade dupla, blob de 47, árvores, pedras, moitas), `validate.py`, `preview.py`
+(folhas de contato e GIF). Dados em `kit/data/`, peças em `kit/art/`.
 
 ## Entrega mínima
 
@@ -83,11 +111,12 @@ Mapa do kit: `pxkit/px.py` (matriz de texto), `draw.py` (primitivas), `rig.py` (
 
 ## Limites conhecidos do kit
 
-O kit offline **não desenha luz** (camada `l`) nem flash de tela (camada `f`): ele os registra em `fx.log` com os
-valores que o motor deve aplicar. Personagem com 8 direções (diagonais desenhadas), criaturas de quatro patas,
+O kit offline (Python) **não desenha luz** (camada `l`) nem flash de tela (camada `f`): registra em `fx.log`; o
+projeto-modelo Godot desenha os dois. O projeto-modelo **não toca som** ainda (as camadas `snd` só são registradas). Personagem com 8 direções (diagonais desenhadas), criaturas de quatro patas,
 voadores e chefes grandes não têm exemplo pronto; a técnica está descrita nas referências.
 
 ## Quando perguntar
 
 Só se o pedido não der conceito algum ou se a mudança alterar mecânica/tempo de combate (a skill mexe em
 apresentação). Em dúvida visual, produza uma opção boa e mostre; o ajuste vem do GIF.
+

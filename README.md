@@ -3,6 +3,12 @@
 Skill do Claude Code + kit de código para criar **animação, VFX e game feel em pixel art nativo** (16×16, sem
 ampliar, sem antialias, sem alfa parcial), com um validador que impede os erros mais comuns.
 
+> **Branch `cenario-e-template-godot`: em teste, ainda não está no `master`.** Traz o projeto-modelo Godot 4
+> (`kit/godot/`) e o método de cenário e props (`references/cenario-e-props.md`, `kit/pxkit/world.py`). Verificado:
+> o validador (0 erros) e o teste de defeitos (21 de 21) passam, e o projeto roda e foi gravado no Godot 4.7.2 no
+> Windows com o jogador automático. **Não verificado:** jogar com teclado e mouse, o macOS, qualquer som (as receitas
+> só têm nomes de som). Próximas peças: personagens e criaturas, depois HUD e lições.
+
 O objetivo é que o Claude, ao receber um pedido como *"faça um golpe de maça pesado com impacto em pedra"*, siga um
 método testado (antecipação → impacto → recuperação, hit-stop, partículas por dados, materiais, paleta fechada) e
 entregue arte e efeitos que passam por validação automática, em vez de um sprite que "só funciona".
@@ -13,16 +19,27 @@ entregue arte e efeitos que passam por validação automática, em vez de um spr
 anel de choque, faíscas e cavacos. Gerado por `kit/examples/demo_combat.py`; o GIF animado está em
 [`exemplos/combat_basic_vs_polished.gif`](exemplos/combat_basic_vs_polished.gif).*
 
+## Um jogo que já usa tudo isso
+
+`kit/godot/` é uma **arena de combate jogável em Godot 4**, escrita do zero, que lê o que o kit gera: herói sem
+inércia, 5 armas, esqueleto, goblin e cavaleiro com telegraph, hit-stop, tremor, partículas, flash, restos dos mortos e
+HUD em pixel, num cenário feito por semente (árvores que tombam, pedras que viram cascalho, lago com água rasa e
+funda, parede de 47 peças). É o ponto de partida recomendado para qualquer jogo novo (veja `kit/godot/README.md`).
+
+![Arena de combate em Godot, gravada pelo próprio projeto](exemplos/arena_godot.gif)
+
+![Cenário: derrubar, quebrar, vadear, passar atrás da copa](exemplos/cenario_godot.gif)
+
 ## O que tem aqui
 
 | Parte | Conteúdo |
 |---|---|
 | `SKILL.md` | a skill: regras inegociáveis, fluxo de trabalho, comandos do kit |
-| `references/` | o método, em PT-BR: arte nativa, animação, VFX, game feel, personagens e criaturas, integração com o motor, verificação, lições e receitas |
+| `references/` | o método, em PT-BR: arte nativa, cenário e props, animação, VFX, game feel, personagens e criaturas, integração com o motor, verificação, lições e receitas |
 | `kit/` | implementação de referência em Python + Pillow, independente de motor |
 | `exemplos/` | o resultado esperado, para comparar com o que você gerar |
 
-O kit traz: personagem montado por peças com poses relativas à direção (leste = espelho exato de oeste), fases de ataque
+O kit traz um herói e três inimigos de exemplo (esqueleto, goblin, cavaleiro, com silhueta e cor próprias, telegraph e restos), 6 armas em 8 orientações (espada, machado, maça, lança, adaga, cajado), 38 receitas de efeito e 17 presets de partícula. Além disso: personagem montado por peças com poses relativas à direção (leste = espelho exato de oeste), fases de ataque
 com pesos, armas em 8 orientações, partículas orientadas por dados, receitas evento → camadas (partículas, sprite, luz,
 tremor, flash, som), hit-stop por ator, matriz de materiais, validador e GIFs de demonstração.
 
@@ -94,8 +111,8 @@ Copie `kit/` para o seu projeto e troque, nesta ordem:
 2. `kit/art/parts/*.px`: suas peças de cabeça, tronco e pernas (1 caractere = 1 pixel);
 3. `kit/data/weapons.json` e `kit/data/vfx.json`: seus tempos e receitas de efeito.
 
-O kit gera PNG e JSON; o seu jogo (Godot, Unity, GameMaker...) lê e toca. A integração está descrita em
-`references/integracao-motor.md`.
+O kit gera PNG e JSON; o seu jogo lê e toca. Em Godot, comece pelo projeto-modelo `kit/godot/`; em outro motor,
+porte os scripts dele. A integração está descrita em `references/integracao-motor.md`.
 
 ## Estrutura
 
@@ -104,12 +121,14 @@ SKILL.md                  a skill
 references/               o método (leia a partir de receitas.md se tiver pressa)
 kit/
   pxkit/                  px.py  draw.py  rig.py  weapons.py  runtime.py
-                          particles.py  vfxart.py  fx.py  feel.py  validate.py  preview.py
-  data/                   palette.json  weapons.json  vfx.json
+                          particles.py  vfxart.py  fx.py  feel.py  world.py  validate.py  preview.py
+  data/                   palette.json  weapons.json  vfx.json  enemies.json  props.json
   art/                    parts/*.px  props/*.px
-  examples/               build_all.py  demo_combat.py  peek.py  peek_sheet.py  hero_anims.py
-  tests/                  test_validator.py (planta 18 defeitos e exige que todos sejam pegos)
-exemplos/                 resultado esperado
+  examples/               build_all.py  demo_combat.py  peek.py  peek_sheet.py  hero_anims.py  world_preview.py
+                          shots_to_gif.py
+  tests/                  test_validator.py (planta 21 defeitos e exige que todos sejam pegos)
+  godot/                  projeto-modelo Godot 4 (arena jogável); scripts/ é a porta do pxkit para o motor
+exemplos/                 resultado esperado (combate, elenco de personagens)
 ```
 
 ## O que é e o que não é
@@ -118,8 +137,12 @@ exemplos/                 resultado esperado
   feitos para serem trocados.
 - Os tempos, tremores e quantidades de partículas são **pontos de partida**: só o teste de jogo os confirma. Nada de áudio
   foi ouvido (os sons são só nomes nas receitas).
-- O kit offline **não desenha luz nem flash de tela**: registra em `fx.log` os valores que o motor deve aplicar.
+- O kit offline **não desenha luz nem flash de tela** (registra em `fx.log`); o projeto Godot desenha os dois, mas
+  ainda **não toca som**.
+- O projeto Godot foi testado só no Godot 4.7.2 no Windows, e só com o jogador automático: a jogabilidade com teclado
+  e mouse é o seu teste.
 - Não há exemplo pronto de personagem em 8 direções, criatura de quatro patas, voador nem chefe; a técnica está descrita
   nas referências, sem código.
 - Testado no Windows com Python 3.12 e Pillow 13. Em outros sistemas deve funcionar (só usa `pathlib` e Pillow), mas a
   primeira execução é o teste.
+

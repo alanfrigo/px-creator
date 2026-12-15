@@ -42,7 +42,7 @@ def check_image(rel: str, img: Image.Image, cell, pal_rgb, kind: str, rep: dict)
     for i, j, cell_img in _cells(img, cw, ch):
         opaque = [(x, y) for y in range(ch) for x in range(cw) if cell_img.getpixel((x, y))[3]]
         if not opaque:
-            if kind != "vfx":
+            if kind not in ("vfx", "tileset"):      # a corner set has an empty piece (mask 0) on purpose
                 err.append(f"{rel}: frame ({i},{j}) is empty")
             continue
         n = len({cell_img.getpixel(p)[:3] for p in opaque})
@@ -52,6 +52,9 @@ def check_image(rel: str, img: Image.Image, cell, pal_rgb, kind: str, rep: dict)
             warn.append(f"{rel}: frame ({i},{j}) uses {n} colours (aim for 4-{COLOR_WARN})")
         if len(opaque) >= 24 and cw >= 8 and _looks_upscaled(cell_img):
             err.append(f"{rel}: frame ({i},{j}) looks magnified (every aligned 2x2 block is uniform)")
+        if kind == "prop" and max(y for _, y in opaque) != ch - 2:
+            # every prop stands on the row above its cell's last one, so the engine can place the contact shadow
+            err.append(f"{rel}: frame ({i},{j}) base ends on row {max(y for _, y in opaque)}, expected {ch - 2}")
         if kind == "char":
             bottom = max(y for _, y in opaque)
             if bottom != 14:
@@ -138,6 +141,30 @@ def check_data(data_dir: Path, manifest: dict, assets_char_json: dict | None, pa
         for k in (f"swing.{wid}", f"impact.weapon.{wid}"):
             if k not in vfx["effects"]:
                 warn.append(f"weapon '{wid}': no effect '{k}'")
+    check_props(data_dir, manifest, vfx, rep)
+
+
+def check_props(data_dir: Path, manifest: dict, vfx: dict, rep: dict):
+    """Scenery objects: the sheet must exist, the material must have an impact effect (or hits on it are silent)."""
+    f = data_dir / "props.json"
+    if not f.exists():
+        return
+    err = rep["errors"]
+    world = {v.get("name") for v in manifest["sheets"].values() if v.get("kind") in ("prop", "tile", "tileset", "decor")}
+    seen = set()
+    for p in json.loads(f.read_text(encoding="utf-8"))["props"]:
+        pid = p["id"]
+        if pid in seen:
+            err.append(f"prop '{pid}': duplicate id")
+        seen.add(pid)
+        if p.get("sheet") not in world:
+            err.append(f"prop '{pid}': sheet '{p.get('sheet')}' is not in the manifest")
+        if f"impact.material.{p.get('material')}" not in vfx["effects"]:
+            err.append(f"prop '{pid}': material '{p.get('material')}' has no impact.material effect (hits would be silent)")
+        if not p.get("hp", 0) > 0 or not p.get("radius", 0) > 0:
+            err.append(f"prop '{pid}': hp and radius must be > 0")
+        if p.get("falls") and "tree_fall" not in world:
+            err.append(f"prop '{pid}': falls but there is no tree_fall sheet")
 
 
 def validate_all(out_dir: Path, data_dir: Path, palette_path: Path | None = None) -> dict:

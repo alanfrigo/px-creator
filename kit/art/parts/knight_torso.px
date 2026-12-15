@@ -1,0 +1,22 @@
+# Plate, 8x4.
+size: 8x4
+legend:
+  K = ink
+  S = steel1
+  s = steel2
+  r = rust3
+frame: s
+KSSSSssK
+KSSSsssK
+KSSSsssK
+KrrrrrrK
+frame: n
+KSSSSssK
+KSSssssK
+KSSssssK
+KrrrrrrK
+frame: w
+.KSSssK.
+.KSSssK.
+.KSSssK.
+.KrrrrK.

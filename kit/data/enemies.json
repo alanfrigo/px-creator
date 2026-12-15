@@ -1,0 +1,14 @@
+{
+  "_note": "Enemies are RECORDS, not code: the arena reads these numbers. Timings are starting points to playtest. windup is the telegraph the player reads; poise: true means a hit does not interrupt the windup.",
+  "enemies": [
+    {"id": "skeleton", "char": "skeleton", "weapon": "dagger", "hp": 30, "speed": 34, "aggro": 110, "reach": 18,
+     "windup": 0.55, "active": 0.08, "recovery": 0.60, "damage": 8, "hitstop": 0.06, "power": 0.5,
+     "material": "bone", "tag": "skeleton", "poise": false},
+    {"id": "goblin", "char": "goblin", "weapon": "spear", "hp": 22, "speed": 46, "aggro": 130, "reach": 30,
+     "windup": 0.42, "active": 0.06, "recovery": 0.50, "damage": 6, "hitstop": 0.05, "power": 0.45,
+     "material": "flesh", "tag": "goblin", "poise": false},
+    {"id": "knight", "char": "knight", "weapon": "mace", "hp": 60, "speed": 26, "aggro": 100, "reach": 22,
+     "windup": 0.80, "active": 0.10, "recovery": 0.90, "damage": 14, "hitstop": 0.11, "power": 0.9,
+     "material": "metal", "tag": "knight", "poise": true}
+  ]
+}

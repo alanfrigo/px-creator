@@ -1,0 +1,21 @@
+# Ribcage, 8x4.
+size: 8x4
+legend:
+  K = ink
+  B = bone1
+  b = bone2
+frame: s
+KBbBBbBK
+KKBKKBKK
+.KbBBbK.
+KBBKKBBK
+frame: n
+KBBbbBBK
+KBBbbBBK
+.KBbbBK.
+KBBbbBBK
+frame: w
+.KBBBBK.
+.KKBKBK.
+.KBBBBK.
+.KBKKBK.

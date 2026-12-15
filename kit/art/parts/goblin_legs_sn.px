@@ -1,0 +1,17 @@
+size: 8x3
+legend:
+  K = ink
+  P = rust3
+  B = earth3
+frame: idle
+KPPKKPPK
+KPPKKPPK
+KBBKKBBK
+frame: stepL
+KPPKKPPK
+KBBKKPPK
+....KBBK
+frame: stepR
+KPPKKPPK
+KPPKKBBK
+KBBK....

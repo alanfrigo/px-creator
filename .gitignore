@@ -1,4 +1,9 @@
 __pycache__/
 *.pyc
 kit/out/
-
+kit/godot/.godot/
+kit/godot/assets/
+kit/godot/data/
+kit/godot/art_manifest.json
+kit/godot/palette.gpl
+kit/godot/shots/
