@@ -16,6 +16,8 @@ sys.path.insert(0, str(KIT / "examples"))
 
 from PIL import Image, ImageFilter
 
+import creator24
+import creator24_parts
 from build_all import build
 from dog_anims import anims as dog_poses, dog as make_dog
 from pxkit.palette import DATA
@@ -146,6 +148,45 @@ def main():
     print(("PASSED " if clean_ok else "FAILED ") + "clean nearest screenshot is accepted")
     caught += blur_caught
 
+    # the 24 px layered character: its own build (feet row declared in the manifest, "layer" sheets with empty frames)
+    base24 = work / "creator"
+    baked = creator24.write_game(base24)
+    clean24 = validate_all(base24, base24 / "data")
+    creator_ok = not clean24["errors"]
+    print(("PASSED " if creator_ok else "FAILED ") + "the 24 px layered character is accepted"
+          + ("" if creator_ok else f"   ({clean24['errors'][:2]})"))
+
+    def floating_24(o):
+        def f(im):
+            cell = im.crop((0, 0, 24, 24)); im.paste(Image.new("RGBA", (24, 24), (0, 0, 0, 0)), (0, 0)); im.paste(cell, (0, -1))
+        edit_png(o / "assets/char/default_m.png", f)
+
+    def empty_frame(o):     # only "layer" sheets may have one
+        edit_png(o / "assets/char/default_m.png", lambda im: im.paste(Image.new("RGBA", (24, 24), (0, 0, 0, 0)), (0, 0)))
+
+    creator_defects = [("24 px character floating above its declared feet row", floating_24, "expected 22"),
+                       ("empty frame in a character sheet", empty_frame, "is empty")]
+    for name, plant, needle in creator_defects:
+        out = work / ("c_" + str(abs(hash(name))))
+        shutil.copytree(base24, out)
+        plant(out)
+        rep = validate_all(out, out / "data")
+        hit = any(needle in e for e in rep["errors"])
+        caught += hit
+        print(("CAUGHT " if hit else "MISSED ") + name + ("" if hit else f"   (errors: {rep['errors'][:2]})"))
+
+    # an option that changes nothing on screen: the earring drawn BEFORE the hair disappears under it
+    buried = {d: [s for s in slots if s != "detailtop"] for d, slots in creator24_parts.ORDER.items()}
+    for slots in buried.values():
+        slots.insert(slots.index("hair"), "detailtop")
+    dead = [k for k, v in creator24.closest_options(baked, buried).items() if v[0] == 0]
+    visible = all(v[0] > 0 for v in creator24.closest_options(baked).values())
+    hit = ("f", "detail") in dead
+    caught += hit
+    print(("CAUGHT " if hit else "MISSED ") + "option with no visible effect (earring hidden under the hair)")
+    print(("PASSED " if visible else "FAILED ") + "every option as authored changes what is seen")
+    creator_ok = creator_ok and visible
+
     # screen composition: the clean test screen must pass, each planted composition defect must be reported
     import composition_check
     from composition_check import VARIANTS, build as build_screen
@@ -165,10 +206,10 @@ def main():
         hit = any(needle in e for e in found)
         caught += hit
         print(("CAUGHT " if hit else "MISSED ") + "screen: " + name + ("" if hit else f"   (found: {found[:2]})"))
-    total = len(defects) + 1 + comp_total
+    total = len(defects) + len(creator_defects) + 1 + 1 + comp_total     # +earring, +screenshot
     print(f"DEFECTS CAUGHT {caught}/{total}")
     shutil.rmtree(work, ignore_errors=True)
-    sys.exit(0 if caught == total and clean_ok and dog_ok else 1)
+    sys.exit(0 if caught == total and clean_ok and dog_ok and creator_ok else 1)
 
 
 if __name__ == "__main__":

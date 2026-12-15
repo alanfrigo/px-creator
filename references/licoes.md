@@ -30,6 +30,14 @@ Quase tudo aqui só aparece em movimento ou em jogo real. Leia antes de começar
 - **Marca no chão precisa contrastar com o chão**, e um teste que só conta marcas não vê isso.
 - **Elipse achatada calculada vira caixa** quando tem poucos pixels: desenhe à mão como matriz de texto.
 
+## Personagem modular (`personagem-modular.md`)
+- **Opção que não muda nada** (brinco desenhado antes do cabelo): compare o quadro de frente entre todas as opções, os
+  detalhes com cada cabelo; par com 0 px reprova.
+- **Uma folha por combinação** faz as peças desalinharem e explode em quantidade: uma folha por peça, cores-chave e ordem
+  das camadas em dados.
+- **Contorno de braço desenhado sobre o tronco** transforma a vista de lado em massa preta: tinta só onde o braço sai da silhueta.
+- **Óculos cheios em 24 px viram venda**: meio aro na cor do cabelo, com os olhos visíveis.
+
 ## Composição e leitura da tela (`composicao-e-legibilidade.md`)
 - **Arte que passa no validador e tela ilegível**: o validador olha sprite por sprite. Monte a tela em camadas e rode `check_composition`.
 - **Ator virou ponto**: a resolução nativa foi escolhida pela janela ou pelo tamanho do campo, não pelo ator. Altura nativa ≤ 16× a altura do ator.

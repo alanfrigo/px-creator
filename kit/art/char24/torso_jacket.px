@@ -1,0 +1,60 @@
+# Jacket with a dark collar, a closing line and long sleeves.
+size: 12x7
+legend:
+  K = ink
+  S = skin1
+  s = skin2
+  H = rust1
+  h = rust2
+  T = water1
+  t = water2
+  P = leaf1
+  p = leaf2
+frame: m_s
+............
+..KttSSttK..
+..KTTTtTTK..
+..KTTTtTTK..
+..KTTTtTTK..
+..KttttttK..
+............
+frame: m_n
+............
+..KttttttK..
+..KTTTTTTK..
+..KTTTTTtK..
+..KTTTTTtK..
+..KttttttK..
+............
+frame: m_w
+............
+...KtSTTtK..
+...KtTTTtK..
+...KTTTTtK..
+...KTTTTtK..
+...KtttttK..
+............
+frame: f_s
+............
+..KttSSttK..
+..KTTTtTTK..
+...KTTtTK...
+...KTTtTK...
+..KttttttK..
+............
+frame: f_n
+............
+..KttttttK..
+..KTTTTTTK..
+...KTTTtK...
+...KTTTtK...
+..KttttttK..
+............
+frame: f_w
+............
+...KtSTTtK..
+..KtTTTTtK..
+...KTTTtK...
+...KTTTtK...
+...KtttttK..
+............
