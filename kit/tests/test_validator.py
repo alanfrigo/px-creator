@@ -121,7 +121,27 @@ def main():
     print(("CAUGHT " if blur_caught else "MISSED ") + "screenshot with a bilinear filter")
     print(("PASSED " if clean_ok else "FAILED ") + "clean nearest screenshot is accepted")
     caught += blur_caught
-    total = len(defects) + 1
+
+    # screen composition: the clean test screen must pass, each planted composition defect must be reported
+    import composition_check
+    from composition_check import VARIANTS, build as build_screen
+    composition_check.ASSETS = base_out / "assets"          # the fresh build, not whatever is in out/
+    from pxkit.compose import check_composition
+    comp_total = 0
+    for name, kw, needle in VARIANTS:
+        ground, layers, cap = build_screen(**kw)
+        rep = check_composition(ground, layers, text_cap=cap)
+        found = rep["errors"] + rep["warnings"]
+        if needle is None:
+            clean_ok = clean_ok and not found
+            print(("PASSED " if not found else "FAILED ") + "clean test screen has no composition finding" +
+                  ("" if not found else f"   ({found[:2]})"))
+            continue
+        comp_total += 1
+        hit = any(needle in e for e in found)
+        caught += hit
+        print(("CAUGHT " if hit else "MISSED ") + "screen: " + name + ("" if hit else f"   (found: {found[:2]})"))
+    total = len(defects) + 1 + comp_total
     print(f"DEFECTS CAUGHT {caught}/{total}")
     shutil.rmtree(work, ignore_errors=True)
     sys.exit(0 if caught == total and clean_ok else 1)

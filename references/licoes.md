@@ -26,6 +26,21 @@ Quase tudo aqui só aparece em movimento ou em jogo real. Leia antes de começar
 - **Marca no chão precisa contrastar com o chão**, e um teste que só conta marcas não vê isso.
 - **Elipse achatada calculada vira caixa** quando tem poucos pixels: desenhe à mão como matriz de texto.
 
+## Composição e leitura da tela (`composicao-e-legibilidade.md`)
+- **Arte que passa no validador e tela ilegível**: o validador olha sprite por sprite. Monte a tela em camadas e rode `check_composition`.
+- **Ator virou ponto**: a resolução nativa foi escolhida pela janela ou pelo tamanho do campo, não pelo ator. Altura nativa ≤ 16× a altura do ator.
+- **Campo grande encolhido para caber**: dá para ver tudo e não dá para ler nada. Câmera que segue com antecipação + indicadores de borda; se precisar ver mais, atores maiores **desenhados**.
+- **Painéis laterais fixos** deixam o jogo numa faixa estreita no meio: barras finas nas bordas, ícone + número, ≤ 12% da tela.
+- **Texto com traço mais fino que o pixel do jogo**: fonte desenhada na resolução da janela sobre a cena ampliada. Fonte bitmap na grade nativa (a captura com `check_capture` pega se a UI estiver nela).
+- **Texto de 3–4 px**: letras se confundem. Maiúscula ≥ 7 px, contorno de 1 px sobre a cena.
+- **Chão de pixel sorteado** é a textura mais barulhenta possível e compete com os atores: manchas largas, degraus vizinhos de rampa, detalhe raro.
+- **Grade densa de obstáculos com detalhe forte**: os atores somem entre as caixas. Obstáculo com menos contraste interno que ator.
+- **Contorno escuro some no escuro** (noite, caverna, asfalto): meça em cada estado de luz; contorno seletivo mais claro, luz própria, ou ator fora do escurecimento ambiente.
+- **Efeito claro some em chão claro** (e médio some em tudo): núcleo claro + borda escura de 1 px.
+- **Explosão como círculos sobrepostos** vira mancha sem forma: quadros desenhados com núcleo, borda e direção, e a rampa descendo a cada quadro.
+- **Marcas no chão sem limite** cobrem tudo no fim de uma luta longa: pool com limite, a mais velha some em xadrez; desenhe-as com o degrau escuro do próprio chão.
+- **Luz em gradiente suave** mostra anéis e é a única coisa "lisa" num mundo de pixels: luz em 3–4 degraus de claridade na grade nativa.
+
 ## VFX
 - **Nenhum efeito é aprovado por captura estática**: o feixe parecia um poste branco parado só quando rodava.
 - **Cone sem direção** jogava tudo para o mesmo lado: sem direção, três cones a 120°.

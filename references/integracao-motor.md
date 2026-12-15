@@ -16,7 +16,8 @@ O núcleo **nunca** importa o motor (teste-o sem janela). O cliente lê estado e
 - Filtro de textura **nearest**; sem mipmaps; sem compressão com perda; sem pré-multiplicação de alfa; sem "fix alpha border".
 - Transformações e vértices **arredondados** para pixel (`snap`), mas arredonde você mesmo: o snap é rede de segurança.
 - Fonte bitmap/pixel, sem antialias, hinting nem posição de subpixel.
-- **Renderize a cena em resolução baixa** (ex. 480×270) e amplie **só por inteiro** com nearest (janela 1440×810 = ×3). Nada
+- **Renderize a cena em resolução baixa**, escolhida pelo tamanho do ator (altura nativa ≤ 16× a altura do ator: atores de
+  16 px → 320×180; ver `composicao-e-legibilidade.md`), e amplie **só por inteiro** com nearest (janela 1920×1080 = ×6). Nada
   de janela com resolução livre, viewport fracionário ou câmera com zoom fracionário. `células = int(área / escala)` e centre
   com `floor()`: sobram bordas, nunca pixels esticados. Mouse: dividir pela escala para voltar ao espaço do mundo.
 - **Câmera** presa ao pixel arredondado do herói (seguir com suavização faz tremer e atrasar); só o "olhar" da mira é suavizado

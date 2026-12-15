@@ -28,6 +28,14 @@ execução esconde travada intermitente. Use os três.
 Estenda o validador a cada regra nova. **Um validador que não foi testado contra falha não prova nada**: acrescente o defeito
 correspondente em `tests/test_validator.py` e veja-o ser pego (o teste também exige que o build limpo passe).
 
+## 1b. Composição da tela (`pxkit/compose.py`)
+
+O validador aprova cada sprite; `check_composition` aprova a **tela**: tamanho do ator para a resolução nativa, contraste de
+claridade entre ator e chão, ruído do chão, efeito no pico contra o que está embaixo, área e contraste das marcas no chão, área da
+HUD e centro livre, tamanho e contraste do texto. Entra a tela **em camadas** no tamanho nativo (como capturar: seção 8 de
+`composicao-e-legibilidade.md`). `examples/composition_check.py` planta um defeito por regra e o teste de defeitos os exige.
+Rode no quadro de pico, em cada estado de luz, em cada tipo de chão e na tela mais cheia.
+
 ## 2. Olhar parado (o que o validador não vê)
 
 - `peek.py <anim> <arma> out.png 8`: uma linha por direção, arma incluída. **Olhe W/E e N**, não só S: é onde as articulações quebram.

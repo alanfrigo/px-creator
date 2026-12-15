@@ -68,6 +68,16 @@ Capture em zoom 3 e confira com recorte 4×/5× que a sombra toca o objeto.
 Copie `examples/demo_combat.py`: um cronograma `[(tempo, ação)]`, passo fixo (`DT=0.02`), eventos impressos, `save_gif`. Leia a sequência de
 eventos antes de olhar o GIF; confira o 1º, o do meio e o último quadro; gere a versão básico × polido.
 
-## I. Nova ação de ambiente (vento, luz, ruído de fundo)
+## I. Tela nova (resolução, câmera, HUD, fonte), antes de desenhar o resto
+1. Meça a altura opaca do ator principal e fixe a **altura nativa ≤ 16×** esse valor; escolha a largura 16:9 e confira a escala
+   inteira nos monitores-alvo (tabela em `composicao-e-legibilidade.md`). Precisa ver longe? Câmera com antecipação + indicadores
+   de borda, ou atores maiores desenhados: nunca encolher.
+2. Chão: tons no meio da faixa de claridade, degraus vizinhos da rampa, detalhe em ≤ 10% dos tiles. Atores com contorno escuro e
+   realce claro.
+3. HUD: barras finas nas bordas, ícone + número, centro livre; fonte bitmap com maiúscula ≥ 7 px e contorno de 1 px sobre a cena.
+4. Monte uma tela de teste em camadas no quadro de pico de um impacto (copie `examples/composition_check.py`) e rode
+   `check_composition`: de dia, de noite e com o chão cheio de marcas. Corrija a fonte até ficar verde, **depois** produza o conteúdo.
+
+## J. Nova ação de ambiente (vento, luz, ruído de fundo)
 Comportamento no cliente, nunca no núcleo, respeitando `rules.ambient`/`rules.sway`. Partículas de ambiente: preset com `wind`, vida longa,
 poucos pixels, `flicker` para brasas; taxa × `ambient` × fator de hora. Meça o p99 do quadro nos cenários de ambiente e pior caso.
