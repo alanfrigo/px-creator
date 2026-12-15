@@ -1,0 +1,34 @@
+# Head, facing right: skull on the left, long muzzle and a dark nose on the right.
+# 'closed' = mouth shut (carrying the ball), 'pant' = running with the tongue out, 'open' = wide open (the catch).
+size: 10x7
+legend:
+  a = amber2
+  b = amber3
+  c = earth2
+  e = earth1
+  K = ink
+  t = blood1
+frame: closed
+.aaaa.....
+abbbbbb...
+bbbbKbbbb.
+bbbbbbbbbK
+bbbbeeeeee
+.ccceeeec.
+..cccc....
+frame: pant
+.aaaa.....
+abbbbbb...
+bbbbKbbbb.
+bbbbbbbbbK
+bbbbeeeeee
+.cccKKKKc.
+..cctt....
+frame: open
+.aaaa.....
+abbbbbb...
+bbbbKbbbb.
+bbbbbbbbbK
+bbbbKKKKKK
+.ccctttttc
+..cc.eeee.

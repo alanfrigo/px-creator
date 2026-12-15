@@ -81,3 +81,19 @@ eventos antes de olhar o GIF; confira o 1º, o do meio e o último quadro; gere 
 ## J. Nova ação de ambiente (vento, luz, ruído de fundo)
 Comportamento no cliente, nunca no núcleo, respeitando `rules.ambient`/`rules.sway`. Partículas de ambiente: preset com `wind`, vida longa,
 poucos pixels, `flicker` para brasas; taxa × `ambient` × fator de hora. Meça o p99 do quadro nos cenários de ambiente e pior caso.
+
+## K. Criatura de quatro patas correndo (vista lateral)
+1. Peças em `art/creature/<nome>_{body,head,ear,tail}.px`; monte com `Creature` e `QPose` (`pxkit/creature.py`).
+2. Desenhe primeiro o apoio (quais patas estão no chão em cada pose), depois o voo. Escolha o avanço por pose (`adv`) e
+   faça cada pata apoiada recuar o mesmo tanto na célula.
+3. `examples/dog_anims.py` gera a folha de contato das poses; olhe ampliado sobre o chão onde ela vai correr.
+4. No jogo, mova o corpo `adv` px quando a pose começa (nunca velocidade contínua), some `lift` na altura e desenhe a
+   sombra no chão. `foot_slip` no JSON precisa ser 0.
+
+## L. Algo caindo na água (splash)
+1. Avise antes: sombra na água crescendo sob o objeto.
+2. No contato: um quadro amassado; depois ele afunda (recorte o que está abaixo da linha d'água).
+3. Receita `splash.big`: coroa (`water_crown`), dois anéis (`water_ripple`, o segundo atrasado), gotas (`splash_drops`).
+4. Se boia: volta à tona com `splash.small`, balança, e o que está perto reage quando a onda chega.
+5. Rode a composição no quadro da coroa mais alta: água clara sobre água clara precisa de um vale escuro no anel.
+   Cena completa: `exemplo-cena-piscina.md`.

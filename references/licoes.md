@@ -14,6 +14,10 @@ Quase tudo aqui só aparece em movimento ou em jogo real. Leia antes de começar
 - **Mira e direção de andar escrevendo no mesmo campo**: o herói sempre olha para onde anda. Estrafe é opção do núcleo.
 - **Movimento que atravessa corpos** (rolamento, salto) precisa ser isento da separação suave entre corpos, senão para no meio; escreva o teste de distância percorrida antes da apresentação.
 - **Escudo de 2 px de lado e atrás do corpo em L/E = escudo invisível**: item da mão esquerda à frente do corpo em todas as direções exceto N.
+- **Pata apoiada patinando**: o corpo andava de forma contínua enquanto a pose ficava parada. Prenda o avanço à pose (`adv`):
+  o corpo anda quando a pose começa, e a pata no chão recua o mesmo tanto na célula. O validador mede (`foot_slip`).
+- **Quadrúpede que desliza com duas poses**: corrida precisa de apoio, empurrão e voo (galope em 6 poses no exemplo).
+- **Perna de 1–2 px na cor do pelo some em chão claro**: um degrau mais escuro na perna e pata em tinta.
 
 ## Mundo, sombras e atmosfera
 - **Sombra flutuando**: posicionada pelo centro do sprite. **Meça a borda inferior** e centre a sombra nela.
@@ -50,6 +54,10 @@ Quase tudo aqui só aparece em movimento ou em jogo real. Leia antes de começar
 - **Rastro de estocada na borda da célula** parecia um toco solto: o efeito nasce **na ponta da arma**; uma folha por alcance.
 - **Efeito escrito errado (preset/folha/som inexistente) não dá erro**, só não toca: o validador resolve as referências. **Evento novo sem `play(...)` no despachante fica mudo**: veja o efeito acontecer numa captura.
 - **Partículas fora da tela custam**: ignore rajadas fora da vista e mantenha o orçamento por camada.
+- **Coroa de splash com colunas iguais lê como cerca**: jatos na borda do anel, alturas e inclinações diferentes, centro
+  baixo. O splash é uma sequência (sombra → amassado → coroa → gotas → anéis → volta à tona), não uma nuvem.
+- **Poeira de chão desenhada por cima do ator**: separe os efeitos em uma camada abaixo e outra acima dos atores.
+- **Poeira da cor do piso não existe**: dê ao material um preset um ou dois degraus mais escuro que o chão.
 
 ## Verificação
 - **Vídeo acha o que a imagem não acha** (inimigos que nunca atacavam: distância de teste 80 px contra aggro 78; baús fora de alcance; primeiro raio mirando célula vazia).

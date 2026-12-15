@@ -1,0 +1,17 @@
+# Floppy ear. 'down' hangs; 'flap' is lifted back by the wind of the run.
+size: 4x5
+legend:
+  c = earth2
+  d = earth3
+frame: down
+.cc.
+dddd
+ddd.
+ddd.
+.d..
+frame: flap
+cccd
+.ddd
+.dd.
+....
+....

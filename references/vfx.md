@@ -70,6 +70,8 @@ Cada forma é **um teste de pertencimento por pixel** com cor da paleta. Nunca a
 - `slash_frame/slash_sheet`: crescente que varre `span_deg` com cabeça brilhante e cauda afinando (`espessura = largura·u^0,55`);
   bandas de cor com **costura em xadrez**; cauda fina some em xadrez; 8 orientações × N quadros.
 - `ring_sheet`: anel de choque no plano do chão (`ry_scale`), cresce e afina, último quadro dissolve em xadrez.
+- `water_crown` (coroa de jatos na borda do anel de espuma; a linha d'água é a linha `cell_h − 6`, toque com
+  `off [0, −6]`) e `water_ripple` (anel na água com vale escuro). Uso em camadas na receita `splash.big`.
 - `hit_flash` (estrela → anel com raios → fagulhas), `smoke_puff` (contorno ondulado), `sparkle`; `draw_bolt` (raio).
 - Regras: 3–5 quadros curtos para golpes (28–40 fps), 12–18 fps para ambiente; o último quadro quase vazio (saída suave
   sem alfa); **veja o efeito em movimento antes de aprovar** (um feixe pode parecer um poste parado).

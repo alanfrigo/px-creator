@@ -18,6 +18,7 @@ execução esconde travada intermitente. Use os três.
 - **Paleta**: sem cores duplicadas; toda cor opaca de toda imagem existe nela.
 - **Imagem**: RGBA, **alfa só 0 ou 255**, grade de células inteira, quadro vazio (exceto folha de VFX), **orçamento de cor**
   por quadro (aviso > 8, erro > 10), **arte ampliada** (todo bloco 2×2 uniforme), **pés na linha certa** em personagem.
+- **Movimento** (JSON de criatura com `anims[*].foot_slip`): pata apoiada que desliza mais de 1 px é erro; 1 px é aviso.
 - **Manifesto**: todo arquivo em `assets/` precisa constar em `art_manifest.json` (PNG sem fonte = erro) e vice-versa.
 - **Efeitos** (`vfx.json`): toda camada tem tipo conhecido; preset de partícula, folha de sprite e cor **existem**; presets com
   1–4 cores só da paleta e faixas válidas (`min ≤ max`); flash de tela `a ≤ 0,3`. *Um nome errado não dá erro no jogo: só não toca.*
