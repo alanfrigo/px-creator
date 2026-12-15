@@ -151,6 +151,33 @@ def test_determinism_and_palette():
             assert 0 <= ox < img.width and 0 <= oy < img.height
 
 
+def test_guests_read_against_grass_and_path():
+    # compose.py's figure/ground rule: >= 70% of a figure's outline differs from the floor by >= 20 L*
+    from iso_park import guest, path
+    from pxkit.compose import lightness
+    floors = {"grass": tile(grass), "path": tile(path(15))}
+    for colour in ("red", "blue", "yellow"):
+        remap = None if colour == "red" else scheme("red", colour)
+        for r in range(4):
+            fig, _ = render(guest(0), r, remap=remap)
+            for fname, floor in floors.items():
+                fx, fy = (fig.width - TILE_W) // 2, fig.height - TILE_H   # feet on the middle of the tile
+                fpx, gpx = fig.load(), floor.load()
+                good = total = 0
+                for y in range(fig.height):
+                    for x in range(fig.width):
+                        if not fpx[x, y][3]:
+                            continue
+                        for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                            if 0 <= nx < fig.width and 0 <= ny < fig.height and fpx[nx, ny][3]:
+                                continue
+                            u, v = nx - fx, ny - fy
+                            if not (0 <= u < TILE_W and 0 <= v < TILE_H and gpx[u, v][3]):
+                                continue                                # neighbour off the floor tile
+                            total += 1
+                            good += abs(lightness(fpx[x, y][:3]) - lightness(gpx[u, v][:3])) >= 20
+                assert total and good / total >= 0.7, f"guest {colour} view {r} on {fname}: {good}/{total} edge pixels read"
+
 def main():
     tests = [v for k, v in globals().items() if k.startswith("test_")]
     for t in tests:

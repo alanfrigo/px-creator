@@ -398,7 +398,7 @@ def person(pose, f):
             parts += [Box(14 - swing, 19, 8, 18 - swing, 21, 10 + z, pants),
                       Box(12 - swing, 19, 3, 20 - swing, 22, 8, flat("red")),
                       Box(15 - swing, 22, 6, 17 - swing, 22.5, 8, glow("tar", 1))]
-    return Model(TILE, TILE, 42 if pose == "balloon" else 26, parts)
+    return Model(TILE, TILE, 42 if pose == "balloon" else 26, parts, dark_outline=True)
 
 
 def catalogue():
