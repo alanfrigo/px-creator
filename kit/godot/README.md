@@ -26,11 +26,11 @@ Requer Godot 4 (testado só no 4.7.2) e o Python do kit.
 
 ```bash
 cd kit
-python3 -I examples/build_all.py godot      # gera godot/assets, godot/data e o manifesto; deve dar VALIDATION OK
+python3 -I examples/build_all.py --topdown godot      # gera godot/assets, godot/data e o manifesto; deve dar VALIDATION OK
 godot --path godot                          # joga (ou abra a pasta godot/ no editor e aperte F5)
 ```
 
-No Windows use `python` e o executável do Godot que você tiver. Rode o `build_all.py godot` de novo **sempre** que
+No Windows use `python` e o executável do Godot que você tiver. Rode o `build_all.py --topdown godot` de novo **sempre** que
 mudar arte, paleta ou JSON: o jogo lê a cópia em `godot/`, não `kit/data/`.
 
 Controles: WASD ou setas movem; o mouse mira; botão esquerdo, J ou espaço atacam (segurar repete); 1 a 5 trocam a

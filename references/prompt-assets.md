@@ -47,7 +47,7 @@ Sem contorno nos encaixes de terreno. Dê 4 vistas a peças assimétricas e 1 à
 simétricas sem conexão direcional. Mantenha w, d, height e ancoragem fixos no ciclo;
 inclua o ponto mais alto de todos os quadros. Exporte só 0…N−1.
 
-Escolha rampas de kit/data/palette.json, 3–4 tons principais por material e no máximo
+Escolha rampas de kit/data/palette.json e kit/art/iso/ramps.json, 3–4 tons principais por material e no máximo
 24 RGB opacos distintos por folha inteira. Alfa só 0 ou 255. Para trocar a cor,
 use scheme(src, dst) entre rampas de seis tons; isole a rampa personalizável.
 Não suavize, misture cores ou redimensione o sprite de produção.
@@ -137,6 +137,6 @@ exportar uma só coluna; as máscaras opacas devem coincidir.
 
 - [ ] **Contrato:** nome único, área isolada, dimensões em unidades de mundo e reserva em tiles. Conferir [catálogo](../kit/examples/iso_park.py) e [API de geometria, materiais, `tile`, `sheet` e `scheme`](../kit/pxkit/iso.py).
 - [ ] **Desenho:** aplicar [originalidade, escala e leitura a 1×](rct-style-guide.md). Conferir frente, oclusão e contraste sobre os dois pisos; inspecionar a prévia, não só o arquivo gerado.
-- [ ] **Cor:** validar contra a [paleta](../kit/data/palette.json). Aplicar o alvo de 24 por folha, além da [verificação por célula](../kit/pxkit/validate.py).
+- [ ] **Cor:** validar contra a [paleta](../kit/art/iso/ramps.json). Aplicar o alvo de 24 por folha, além da [verificação por célula](../kit/pxkit/validate.py).
 - [ ] **Motor:** [origem e orientação](iso-rct.md) estáveis, sem cortes; distinguir linha de variante de linha de animação. Conferir o ciclo e as juntas quando existirem.
 - [ ] **Prova:** teste da área e [testes de referência](../kit/tests/test_iso.py) após o último ajuste. Anexar resultados, localização da prévia e limitações. Não alterar o integrador.

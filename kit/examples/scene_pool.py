@@ -28,7 +28,6 @@ sys.path.insert(0, str(KIT / "examples"))
 
 from PIL import Image
 
-import build_all
 import pool_art as P
 from dog_anims import anims as dog_anims, dog as make_dog
 from pxkit.compose import check_composition, print_composition
@@ -96,12 +95,10 @@ def sheet(frames: list[Image.Image]) -> Image.Image:
     return out
 
 
-def build_scene_assets(out: Path) -> dict:
-    """Writes the scene's sheets under <out>/assets/scene and extends the manifest. Returns the dog's JSON (anchors, lift)."""
+def build_scene_assets(out: Path, add: dict) -> None:
+    """Writes the scene's sheets under <out>/assets/scene and extends the manifest entries."""
     sc = out / "assets" / "scene"
     sc.mkdir(parents=True, exist_ok=True)
-    man = json.loads((out / "art_manifest.json").read_text(encoding="utf-8"))
-    add = man["sheets"]
 
     def save(img, name, kind, cell, **kw):
         img.save(sc / name)
@@ -124,8 +121,6 @@ def build_scene_assets(out: Path) -> dict:
     for anim, m in meta["anims"].items():
         add[f"scene/dog_{anim}.png"] = {"kind": "char", "cell": list(dog.cell), "frames": m["frames"], "dirs": 1}
     add["scene/dog.json"] = {"kind": "data"}
-    (out / "art_manifest.json").write_text(json.dumps(man, indent=1), encoding="utf-8")
-    return meta
 
 
 # ------------------------------------------------------------------------------------------------- the ball
@@ -414,10 +409,10 @@ class Scene:
 
 # ------------------------------------------------------------------------------------------------- main
 def main():
-    out = Path(sys.argv[1]) if len(sys.argv) > 1 else KIT / "out"
-    build_all.build(out)
-    build_scene_assets(out)
-    rep = validate_all(out, DATA)
+    out = Path(sys.argv[1]) if len(sys.argv) > 1 else KIT / "out" / "sideview"
+    from build_all import build
+    build(out, "sideview")
+    rep = validate_all(out, out / "data")
     print_report(rep)
     if rep["errors"]:
         sys.exit(1)

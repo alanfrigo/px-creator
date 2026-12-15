@@ -6,7 +6,7 @@ execução esconde travada intermitente. Use os três.
 ## O ciclo
 
 ```
-1. build        python -I examples/build_all.py    gera tudo da fonte, grava o manifesto e VALIDA
+1. build        python -I examples/build_all.py    gera a perspectiva escolhida, grava o manifesto e VALIDA
 2. teste        python -I tests/test_validator.py  planta defeitos; todos precisam ser pegos
 3. olhar parado python -I examples/peek.py / peek_sheet.py   folhas de contato ampliadas (só para revisão)
 4. olhar andando python -I examples/demo_combat.py           GIF da cena inteira + comparação básico × polido

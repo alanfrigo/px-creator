@@ -10,7 +10,8 @@ sys.path.insert(0, str(KIT / "examples"))
 
 from iso_terrain import catalogue, cliff, corner_mask, ground, land, queue, steep
 from pxkit.iso import LAND_STEP, TILE, render, sheet, to_screen
-from pxkit.palette import PALETTE, palette_rgb_set
+from pxkit.iso import PALETTE
+from pxkit.palette import palette_rgb_set
 
 
 def pixels(model, rot=0):
@@ -86,7 +87,7 @@ def test_contact_shadows():
 
 
 def test_sheets():
-    palette = palette_rgb_set()
+    palette = palette_rgb_set(PALETTE)
 
     def check(name, images):
         colours = set()

@@ -43,7 +43,7 @@ pixels (degrau 2:1 exato) e tiles vizinhos cobrem o plano sem buraco nem sobrepo
 
 ## Saída para o motor
 
-`build_all.py` grava `out/assets/iso/*.png` e `iso.json`. Cada folha: colunas = vistas (0..3), linhas = quadros.
+`build_all.py --iso` grava `out/iso/assets/iso/*.png` e `iso.json`. Cada folha: colunas = vistas (0..3), linhas = quadros.
 `origin` é o pixel onde cai o canto de trás do footprint (mundo 0,0,0). O motor desenha o sprite em
 `to_screen(i*32, j*32, z) - origin` e ordena objetos por `i + j` (depois `z`), com o chão antes de tudo.
 A água anima trocando de linha (4 quadros), equivalente offline do ciclo de paleta.

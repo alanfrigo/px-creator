@@ -1,0 +1,60 @@
+# Tank top: bare shoulders.
+size: 12x7
+legend:
+  K = ink
+  S = skin1
+  s = skin2
+  H = rust1
+  h = rust2
+  T = water1
+  t = water2
+  P = leaf1
+  p = leaf2
+frame: m_s
+............
+..KSTSSTsK..
+..KSTTTTsK..
+..KTTTTTtK..
+..KTTTTTtK..
+..KTTTTttK..
+............
+frame: m_n
+............
+..KSTTTTsK..
+..KSTTTTsK..
+..KTTTTTtK..
+..KTTTTTtK..
+..KTTTTttK..
+............
+frame: m_w
+............
+...KSSSTtK..
+...KTSSTtK..
+...KTTTTtK..
+...KTTTTtK..
+...KTTTttK..
+............
+frame: f_s
+............
+..KSTSSTsK..
+..KSTTTTsK..
+...KTTTtK...
+...KTTTtK...
+..KTTTTttK..
+............
+frame: f_n
+............
+..KSTTTTsK..
+..KSTTTTsK..
+...KTTTtK...
+...KTTTtK...
+..KTTTTttK..
+............
+frame: f_w
+............
+...KSSSTtK..
+..KTTSSTtK..
+...KTTTtK...
+...KTTTtK...
+...KTTTttK..
+............

@@ -7,9 +7,10 @@ sys.path.insert(0, str(KIT / 'examples'))
 
 from iso_parking import PAINTS, VEHICLES, catalogue, ground, ticket_gate, vehicle
 from pxkit.iso import LAND_STEP, TILE, ground_point, render, sheet
-from pxkit.palette import PALETTE, palette_rgb_set
+from pxkit.iso import PALETTE
+from pxkit.palette import palette_rgb_set
 
-PAL = palette_rgb_set()
+PAL = palette_rgb_set(PALETTE)
 
 
 def colors(img):

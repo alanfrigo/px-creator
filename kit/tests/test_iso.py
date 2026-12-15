@@ -11,9 +11,10 @@ sys.path.insert(0, str(KIT / "examples"))
 from iso_park import CAROUSEL_FRAMES, carousel, fence, grass, rotate_mask, stall, tree
 from pxkit.iso import (TILE, TILE_H, TILE_W, Box, Model, flat, footprint_corner, gable, ramp, render, scheme, tile,
                        to_screen)
-from pxkit.palette import PALETTE, palette_rgb_set
+from pxkit.iso import PALETTE
+from pxkit.palette import palette_rgb_set
 
-PAL = palette_rgb_set()
+PAL = palette_rgb_set(PALETTE)
 
 
 def opaque(img):

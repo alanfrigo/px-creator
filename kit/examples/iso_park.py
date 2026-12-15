@@ -19,6 +19,7 @@ from pathlib import Path
 
 KIT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(KIT))
+sys.path.insert(0, str(KIT / "examples"))
 
 from PIL import Image
 
@@ -394,10 +395,11 @@ def scene(meta, sheets, cam: int = 0, frame: int = 0) -> Image.Image:
 
 
 def main():
-    out = Path(sys.argv[1]) if len(sys.argv) > 1 else KIT / "out"
+    out = Path(sys.argv[1]) if len(sys.argv) > 1 else KIT / "out" / "iso"
     assets = out / "assets" / "iso"
     if not (assets / "iso.json").exists():
-        build_iso(assets)
+        from build_all import build
+        build(out, "iso")
     meta, sheets = load_sheets(assets)
     frames = [scene(meta, sheets, 0, f) for f in range(SCENE_FRAMES)]
     upscale(frames[0], 3).save(out / "iso_park.png")

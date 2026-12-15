@@ -8,11 +8,12 @@ sys.path.insert(0, str(KIT / "examples"))
 
 from iso_scenery import POSES, ROOFS, SHIRTS, catalogue, entrance, fountain, person
 from pxkit.iso import TILE, render, sheet
-from pxkit.palette import PALETTE, palette_rgb_set
+from pxkit.iso import PALETTE
+from pxkit.palette import palette_rgb_set
 
 
 def test_sheets():
-    palette = palette_rgb_set()
+    palette = palette_rgb_set(PALETTE)
     shirts = {}
     errors = []
     for name, (frames, rotations, fp, remap) in catalogue().items():

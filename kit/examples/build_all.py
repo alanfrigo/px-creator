@@ -1,11 +1,7 @@
-"""Build every generated asset from source (text parts + code) into <out>/assets, write the manifest, then validate.
-
-    python examples/build_all.py [outdir]
-Sources are the .px parts in art/parts, the generators in pxkit/ and the poses in examples/hero_anims.py.
-The PNGs are OUTPUT: never edit them by hand, and the validator rejects PNGs that are not in the manifest.
-"""
+"""Build and validate one perspective. Run python -I examples/build_all.py --help."""
 from __future__ import annotations
 
+import argparse
 import json
 import shutil
 import sys
@@ -15,23 +11,18 @@ KIT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(KIT))
 sys.path.insert(0, str(KIT / "examples"))
 
-from hero_anims import FOES, build_foe, build_hero_full
-from iso_park import build_iso
-from pxkit.palette import DATA, write_gpl
-from pxkit.vfxart import all_sheets
-from pxkit.weapons import SHAPES, weapon_sheet
+from pxkit.palette import DATA, PALETTE, write_gpl
+
+MODES = ("topdown", "iso", "sideview")
+PREFERENCE = KIT / "perspective.json"
 
 
-def build(out: Path) -> dict:
-    out = Path(out)
-    assets = out / "assets"
-    if assets.exists():
-        shutil.rmtree(assets)
+def build_topdown(assets: Path, manifest: dict):
+    from hero_anims import FOES, build_foe, build_hero_full
+    from pxkit.weapons import SHAPES, weapon_sheet
+
     (assets / "char").mkdir(parents=True)
     (assets / "weapons").mkdir()
-    (assets / "vfx").mkdir()
-    manifest = {"cell_sizes": {}, "sheets": {}}
-
     chars = {"hero": build_hero_full("hero")}
     chars.update({n: build_foe(n, kw) for n, kw in FOES.items()})
     for cname, ch in chars.items():
@@ -60,28 +51,87 @@ def build(out: Path) -> dict:
     (assets / "world" / "wall_blob.json").write_text(json.dumps({"lookup": W.BLOB_LOOKUP, "masks": W.BLOB_MASKS}), encoding="utf-8")
     manifest["sheets"]["world/wall_blob.json"] = {"kind": "data"}
 
+
+def build_vfx(assets: Path, manifest: dict):
+    from pxkit.vfxart import all_sheets
+
+    (assets / "vfx").mkdir()
     for name, (img, cw, ch) in all_sheets().items():
         img.save(assets / "vfx" / f"{name}.png")
         manifest["sheets"][f"vfx/{name}.png"] = {"kind": "vfx", "cell": [cw, ch], "name": name}
 
-    manifest["sheets"].update(build_iso(assets / "iso"))
 
-    (out / "data").mkdir(exist_ok=True)
-    for f in DATA.glob("*.json"):              # the game reads the same data the art was built from
-        shutil.copy(f, out / "data" / f.name)
+def build(out: Path, perspective: str = "topdown") -> dict:
+    """Explicit for library callers. Only the CLI consults the project preference."""
+    if perspective not in (*MODES, "gallery"):
+        raise ValueError(f"Unknown perspective: {perspective}")
+    out = Path(out)
+    assets = out / "assets"
+    if assets.exists():
+        shutil.rmtree(assets)
+    assets.mkdir(parents=True)
+    manifest = {"perspective": perspective, "cell_sizes": {}, "sheets": {}}
+    palette = PALETTE
+    if perspective in ("topdown", "gallery"):
+        build_topdown(assets, manifest)
+    if perspective != "iso":
+        build_vfx(assets, manifest)
+    if perspective == "sideview":
+        from scene_pool import build_scene_assets
+        build_scene_assets(out, manifest["sheets"])
+    if perspective in ("iso", "gallery"):
+        from iso_park import build_iso
+        from pxkit.iso import PALETTE as iso_palette
+        palette = iso_palette
+        manifest["sheets"].update(build_iso(assets / "iso"))
+
+    data = out / "data"
+    data.mkdir(exist_ok=True)
+    if perspective in ("topdown", "gallery"):
+        for f in DATA.glob("*.json"):
+            shutil.copy(f, data / f.name)
+    elif perspective == "sideview":
+        for name in ("palette.json", "vfx.json"):
+            shutil.copy(DATA / name, data / name)
+    if perspective in ("iso", "gallery"):
+        colors = {k: "#%02x%02x%02x" % rgb for k, rgb in palette.items()}
+        (data / "palette.json").write_text(json.dumps({"name": "iso", "colors": colors}, indent=2), encoding="utf-8")
     (out / "art_manifest.json").write_text(json.dumps(manifest, indent=1), encoding="utf-8")
-    write_gpl(out / "palette.gpl")
+    write_gpl(out / "palette.gpl", palette)
     return manifest
 
 
 def main():
-    out = Path(sys.argv[1]) if len(sys.argv) > 1 else KIT / "out"
-    manifest = build(out)
-    print(f"built {len(manifest['sheets'])} files into {out / 'assets'}")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("outdir", nargs="?", type=Path, help="output directory (assets/ is regenerated)")
+    modes = parser.add_mutually_exclusive_group()
+    for mode in MODES:
+        modes.add_argument("--" + mode, dest="mode", action="store_const", const=mode)
+    parser.add_argument("--remember", action="store_true", help="save the selected mode in kit/perspective.json")
+    args = parser.parse_args()
+    mode = args.mode
+    if args.remember and not mode:
+        parser.error("--remember requires a perspective flag")
+    if not mode and PREFERENCE.exists():
+        try:
+            mode = json.loads(PREFERENCE.read_text(encoding="utf-8"))["perspective"]
+            if mode not in MODES:
+                raise ValueError("expected topdown, iso or sideview")
+        except (ValueError, KeyError, TypeError) as exc:
+            parser.error(f"Invalid {PREFERENCE}: {exc}")
+    mode = mode or "topdown"
+    out = args.outdir or KIT / "out" / ("" if mode == "topdown" else mode)
+    if mode != "topdown" and out.resolve() == (KIT / "godot").resolve():
+        parser.error("The Godot arena requires --topdown. Choose another output folder.")
+    manifest = build(out, mode)
+    print(f"built {len(manifest['sheets'])} files ({mode}) into {out / 'assets'}")
     from pxkit.validate import validate_all, print_report
-    rep = validate_all(out, DATA)
+    rep = validate_all(out, out / "data")
     print_report(rep)
-    sys.exit(1 if rep["errors"] else 0)
+    if rep["errors"]:
+        sys.exit(1)
+    if args.remember:
+        PREFERENCE.write_text(json.dumps({"perspective": mode}) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

@@ -21,7 +21,7 @@ sys.path.insert(0, str(KIT / "examples"))
 from PIL import Image
 
 from build_all import build
-from pxkit.palette import PALETTE
+from pxkit.iso import PALETTE
 from pxkit.preview import save_gif
 
 SCALE = 3
@@ -191,6 +191,7 @@ def page(out: Path) -> str:
                    for c in range(4))
     park_gif = out / "iso_park.gif"
     pw, ph = size(park_gif)
+    pool = out / "sideview" / "scene_pool" / "scene_pool.gif"
     combat = out / "combat_basic_vs_polished.gif"
     cw, ch = size(combat)
     contact = out / "contact_impact.png"
@@ -201,7 +202,7 @@ def page(out: Path) -> str:
 <p class="lead">Tudo nesta página foi gerado por código a partir de fontes editáveis, numa paleta fechada, sem ampliar,
 girar em ângulo livre, suavizar nem usar alfa parcial. Ampliações aqui são só para olhar (inteiras, vizinho mais próximo).</p>
 <nav><a href="#parque">Parque isométrico</a><a href="#camera">4 câmeras</a><a href="#iso">Assets isométricos</a>
-<a href="#combate">Combate e VFX</a><a href="#folhas">Folhas 16×16</a><a href="#paleta">Paleta</a><a href="#tecnica">Técnica</a></nav>
+<a href="#lateral">Vista lateral</a><a href="#combate">Combate e VFX</a><a href="#folhas">Folhas 16×16</a><a href="#paleta">Paleta</a><a href="#tecnica">Técnica</a></nav>
 
 <section id="parque"><h2>Parque isométrico estilo Roller Coaster Tycoon</h2>
 <p>Tiles 64×32 (projeção do OpenRCT2), água animada, carrossel girando, visitantes andando nos caminhos. O laço de 32 quadros fecha sem salto.</p>
@@ -217,7 +218,10 @@ A luz fica parada na tela: o lado esquerdo é sempre o mais claro.</p>
 rampa (<code>scheme("red", "blue")</code>): o card mostra as 4 vistas do primeiro e a vista 0 dos demais. Todos os designs são originais.</p>
 {iso_section(assets)}</section>
 
-<section id="combate"><h2>Combate e VFX</h2>
+<section id="lateral"><h2>Vista lateral na piscina</h2>
+<div class="grid">{card("scene_pool.gif", img_tag(file_uri(pool), *size(pool), 1, "piscina"), "Galope, quique e respingos", wide=True)}</div></section>
+
+<section id="combate"><h2>Combate e VFX em vista de cima</h2>
 <p>O mesmo golpe sem feedback (esquerda) e com hit-stop, flash em degraus, rastro, anel de choque, faíscas e cavacos (direita).</p>
 <div class="grid">{card("combat_basic_vs_polished.gif", img_tag(file_uri(combat), cw, ch, 1, "combate"), "demo_combat.py", wide=True)}
 {card("contact_impact.png", img_tag(file_uri(contact), kw, kh, 1, "impacto"), "8 instantes em volta do primeiro impacto", wide=True)}</div></section>
@@ -235,18 +239,27 @@ rampa (<code>scheme("red", "blue")</code>): o card mostra as 4 vistas do primeir
 </section><p style="margin:40px">Gerado por <code>examples/gallery.py</code>.</p></body></html>"""
 
 
-def main():
-    out = Path(sys.argv[1]) if len(sys.argv) > 1 else KIT / "out"
-    out.mkdir(parents=True, exist_ok=True)
-    build(out)
+def render_gallery(out: Path) -> str:
+    build(out, "gallery")
     for script, marker in (("demo_combat.py", "combat_basic_vs_polished.gif"), ("iso_park.py", "iso_park_cam3.png")):
         subprocess.run([sys.executable, "-I", str(KIT / "examples" / script), str(out)], check=True,
                        stdout=subprocess.DEVNULL)
         assert (out / marker).exists(), marker
+    subprocess.run([sys.executable, "-I", str(KIT / "examples" / "scene_pool.py"), str(out / "sideview")],
+                   check=True, stdout=subprocess.DEVNULL)
     html_text = page(out)
     names = json.loads((out / "assets" / "iso" / "iso.json").read_text())["sprites"]
     missing = [n for n in names if f'alt="{n} v' not in html_text]
     assert not missing, f"assets without a picture in the gallery: {missing}"
+    return html_text
+
+
+def main():
+    out = Path(sys.argv[1]) if len(sys.argv) > 1 else KIT / "out"
+    out.mkdir(parents=True, exist_ok=True)
+    # Keep the combined demo build away from the project's selected perspective.
+    with tempfile.TemporaryDirectory() as work:
+        html_text = render_gallery(Path(work))
     (out / "gallery.html").write_text(html_text, encoding="utf-8")
     print("wrote", out / "gallery.html")
 

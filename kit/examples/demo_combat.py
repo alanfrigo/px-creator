@@ -37,7 +37,6 @@ def ground() -> Image.Image:
     g = blank(W + 2 * M, H + 2 * M)
     base, lo, hi, tuft = (rgba(n) for n in ("leaf3", "leaf4", "leaf2", "leaf1"))
     px = g.load()
-    px = g.load()
     for y in range(g.height):
         for x in range(g.width):
             h = (x * 73856093 ^ y * 19349663) % 100

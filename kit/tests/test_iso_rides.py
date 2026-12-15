@@ -6,7 +6,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "examples"))
 
 from iso_rides import ANIMATED, TRACKS, catalogue
 from pxkit.iso import footprint_corner, render, sheet, to_screen
-from pxkit.palette import PALETTE, palette_rgb_set
+from pxkit.iso import PALETTE
+from pxkit.palette import palette_rgb_set
 
 
 RED = {PALETTE[f"red{i}"] + (255,) for i in range(1, 7)}
@@ -53,7 +54,7 @@ def test_connectors(entries, sheets):
 
 
 def test_sheets(entries):
-    palette = palette_rgb_set()
+    palette = palette_rgb_set(PALETTE)
     sheets = {}
     for name, (frames, turns, footprint, remap) in entries.items():
         image, (w, h), origin = sheets[name] = sheet(frames[0], turns, frames=frames, remap=remap)

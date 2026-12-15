@@ -21,7 +21,8 @@ def _cells(img: Image.Image, cw: int, ch: int):
             yield i, j, img.crop((i * cw, j * ch, i * cw + cw, j * ch + ch))
 
 
-def check_image(rel: str, img: Image.Image, cell, pal_rgb, kind: str, rep: dict):
+def check_image(rel: str, img: Image.Image, cell, pal_rgb, kind: str, rep: dict, feet: int = 14):
+    """feet: the row every frame of a "char" sheet must end on (manifest "feet"; 14 is the 16 px cell)."""
     err, warn = rep["errors"], rep["warnings"]
     if img.mode != "RGBA":
         err.append(f"{rel}: mode {img.mode}, expected RGBA")
@@ -50,7 +51,8 @@ def check_image(rel: str, img: Image.Image, cell, pal_rgb, kind: str, rep: dict)
         ch_alpha = cell_img.getchannel("A")
         opaque = ch_alpha.histogram()[255]
         if not opaque:
-            if kind not in ("vfx", "tileset"):      # a corner set has an empty piece (mask 0) on purpose
+            # a corner set has an empty piece (mask 0) on purpose; a character layer draws nothing in some directions
+            if kind not in ("vfx", "tileset", "layer"):
                 err.append(f"{rel}: frame ({i},{j}) is empty")
             continue
         n = len({(r, g, b) for _, (r, g, b, a) in cell_img.getcolors(cw * ch) if a})
@@ -66,8 +68,8 @@ def check_image(rel: str, img: Image.Image, cell, pal_rgb, kind: str, rep: dict)
         if kind == "char":
             bbox = ch_alpha.getbbox()
             bottom = bbox[3] - 1
-            if bottom != 14:
-                err.append(f"{rel}: frame ({i},{j}) feet end on row {bottom}, expected 14")
+            if bottom != feet:
+                err.append(f"{rel}: frame ({i},{j}) feet end on row {bottom}, expected {feet}")
 
 
 def _looks_upscaled(cell_img: Image.Image) -> bool:
@@ -134,6 +136,8 @@ def check_data(data_dir: Path, manifest: dict, assets_char_json: dict | None, pa
                 err.append(f"{where}: screen flash alpha {L['a']} > 0.3")
             if L.get("delay", 0) < 0:
                 err.append(f"{where}: negative delay")
+    if manifest.get("perspective") == "sideview":
+        return  # the side-view scene shares VFX but has no arena weapons or world props
     weapons = json.loads((data_dir / "weapons.json").read_text(encoding="utf-8"))["weapons"]
     seen = set()
     for w in weapons:
@@ -224,13 +228,14 @@ def validate_all(out_dir: Path, data_dir: Path, palette_path: Path | None = None
             rep["errors"].append(f"{rel}: listed in the manifest but missing")
             continue
         with Image.open(f) as img:
-            check_image(rel, img, tuple(meta["cell"]), rgb, meta["kind"], rep)
+            check_image(rel, img, tuple(meta["cell"]), rgb, meta["kind"], rep, meta.get("feet", 14))
         rep["checked"] += 1
     char_json = None
     cj = assets / "char" / "hero.json"
     if cj.exists():
         char_json = json.loads(cj.read_text(encoding="utf-8"))
-    check_data(data_dir, manifest, char_json, pal, rep)
+    if manifest.get("perspective") != "iso":
+        check_data(data_dir, manifest, char_json, pal, rep)
     check_motion(assets, manifest, rep)
     return rep
 

@@ -26,7 +26,9 @@ from typing import Callable
 from PIL import Image
 
 from .draw import blank
-from .palette import PALETTE
+from .palette import ART, PALETTE as BASE_PALETTE, load_palette
+
+PALETTE = load_palette(ART / "iso" / "ramps.json") | BASE_PALETTE
 
 TILE = 32            # world units per tile edge (OpenRCT2 kCoordsXYStep)
 Z_STEP = 8           # world units per height unit (kCoordsZStep); one land step is 2 units = 16 px

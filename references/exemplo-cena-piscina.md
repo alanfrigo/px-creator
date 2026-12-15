@@ -16,7 +16,7 @@ Momentos-chave: [folha de contato](../exemplos/cena-piscina.png) · [splash quad
 python -I examples/scene_pool.py    # de dentro de kit/: gera a arte, valida, simula, grava o GIF e checa a composição
 ```
 
-Saída em `kit/out/scene_pool/`. Tela nativa 192×112, loop de 6 s a 25 fps, GIF ampliado 4×.
+Saída em `kit/out/sideview/scene_pool/`. Tela nativa 192×112, loop de 6 s a 25 fps, GIF ampliado 4×.
 
 ## De onde vem cada parte
 
