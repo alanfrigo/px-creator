@@ -1,5 +1,5 @@
 {
- "_note": "Single source for combat timing. The animation reads these numbers; the animation never decides them. Values are STARTING POINTS to be playtested.",
+ "_note": "Single source for combat timing. The animation reads these numbers; the animation never decides them. Values are STARTING POINTS to be playtested. 'vs' multiplies damage against scenery of that material.",
  "weapons": [
   {
    "id": "sword",
@@ -31,7 +31,10 @@
    "anim": "heavy",
    "sprite": "axe",
    "trail": "slash_axe",
-   "carry": 1
+   "carry": 1,
+   "vs": {
+    "wood": 2.0
+   }
   },
   {
    "id": "mace",
@@ -47,7 +50,10 @@
    "anim": "heavy",
    "sprite": "mace",
    "trail": "slash_axe",
-   "carry": 1
+   "carry": 1,
+   "vs": {
+    "stone": 2.0
+   }
   },
   {
    "id": "spear",

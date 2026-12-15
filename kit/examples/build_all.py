@@ -50,10 +50,22 @@ def build(out: Path) -> dict:
         weapon_sheet(name).save(assets / "weapons" / f"{name}.png")
         manifest["sheets"][f"weapons/{name}.png"] = {"kind": "weapon", "cell": [32, 32]}
 
+    (assets / "world").mkdir()
+    from pxkit import world as W
+    for name, (img, cw, ch, kind) in W.all_world_sheets().items():
+        img.save(assets / "world" / f"{name}.png")
+        manifest["sheets"][f"world/{name}.png"] = {"kind": kind, "cell": [cw, ch], "name": name}
+    # the engine maps any 8-neighbour wall mask (N=1 NE=2 E=4 SE=8 S=16 SW=32 W=64 NW=128) to a column of wall.png
+    (assets / "world" / "wall_blob.json").write_text(json.dumps({"lookup": W.BLOB_LOOKUP, "masks": W.BLOB_MASKS}), encoding="utf-8")
+    manifest["sheets"]["world/wall_blob.json"] = {"kind": "data"}
+
     for name, (img, cw, ch) in all_sheets().items():
         img.save(assets / "vfx" / f"{name}.png")
         manifest["sheets"][f"vfx/{name}.png"] = {"kind": "vfx", "cell": [cw, ch], "name": name}
 
+    (out / "data").mkdir(exist_ok=True)
+    for f in DATA.glob("*.json"):              # the game reads the same data the art was built from
+        shutil.copy(f, out / "data" / f.name)
     (out / "art_manifest.json").write_text(json.dumps(manifest, indent=1), encoding="utf-8")
     write_gpl(out / "palette.gpl")
     return manifest

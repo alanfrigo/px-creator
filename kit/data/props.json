@@ -1,0 +1,89 @@
+{
+ "_note": "Scenery objects the rules know about. hp/radius are STARTING POINTS. stage = damage frame (0 intact, 1, 2) picked from the hp fraction; 'falls' trees become stump + log, rocks become rubble. Presentation reads sheet/row/col/shadow; the rules read hp/radius/material.",
+ "props": [
+  {
+   "id": "tree_round",
+   "sheet": "tree",
+   "row": 0,
+   "hp": 36,
+   "radius": 4,
+   "material": "wood",
+   "tag": "tree",
+   "falls": true,
+   "shadow": [
+    9,
+    2
+   ],
+   "sway": 1
+  },
+  {
+   "id": "tree_conifer",
+   "sheet": "tree",
+   "row": 1,
+   "hp": 36,
+   "radius": 4,
+   "material": "wood",
+   "tag": "tree",
+   "falls": true,
+   "shadow": [
+    8,
+    2
+   ],
+   "sway": 1
+  },
+  {
+   "id": "boulder",
+   "sheet": "boulder",
+   "row": 0,
+   "hp": 48,
+   "radius": 8,
+   "material": "stone",
+   "tag": "rock",
+   "rubble": 0,
+   "shadow": [
+    10,
+    2
+   ]
+  },
+  {
+   "id": "boulder_small",
+   "sheet": "boulder",
+   "row": 1,
+   "hp": 36,
+   "radius": 7,
+   "material": "stone",
+   "tag": "rock",
+   "rubble": 1,
+   "shadow": [
+    9,
+    2
+   ]
+  },
+  {
+   "id": "bush",
+   "sheet": "bush",
+   "col": 0,
+   "hp": 6,
+   "radius": 4,
+   "material": "grass",
+   "tag": "bush",
+   "shadow": [
+    6,
+    2
+   ]
+  },
+  {
+   "id": "bush_berries",
+   "sheet": "bush",
+   "col": 1,
+   "hp": 6,
+   "radius": 4,
+   "material": "grass",
+   "tag": "bush",
+   "shadow": [
+    6,
+    2
+   ]
+  }
+ ]
+}

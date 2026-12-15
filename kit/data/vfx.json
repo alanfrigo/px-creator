@@ -375,6 +375,29 @@
    "size0": 1,
    "size1": 1,
    "flicker": 0.15
+  },
+  "leaves": {
+   "count_min": 4,
+   "count_max": 7,
+   "shape": "area",
+   "radius": 9,
+   "speed_min": 6,
+   "speed_max": 18,
+   "up_min": 0,
+   "up_max": 8,
+   "z0": 26,
+   "gravity": 22,
+   "drag": 1.4,
+   "life_min": 0.9,
+   "life_max": 1.6,
+   "colors": [
+    "leaf1",
+    "leaf2",
+    "leaf3"
+   ],
+   "size0": 1,
+   "size1": 1,
+   "wind": 1.0
   }
  },
  "materials": {
@@ -1082,6 +1105,120 @@
    {
     "snd": "step_water",
     "vol": 0.5
+   }
+  ],
+  "spawn": [
+   {
+    "s": "smoke_puff",
+    "fps": 12,
+    "layer": "top"
+   },
+   {
+    "p": "dust",
+    "dir": "none",
+    "layer": "ground",
+    "n": 1.2
+   },
+   {
+    "snd": "spawn",
+    "vol": 0.7
+   }
+  ],
+  "impact.tag.tree": [
+   {
+    "p": "leaves",
+    "dir": "none"
+   }
+  ],
+  "prop.creak": [
+   {
+    "p": "splinters",
+    "dir": "hit",
+    "n": 0.8
+   },
+   {
+    "p": "leaves",
+    "dir": "none",
+    "n": 1.6
+   },
+   {
+    "snd": "creak",
+    "vol": 0.8,
+    "pitch": [
+     0.9,
+     1.0
+    ]
+   }
+  ],
+  "prop.fall": [
+   {
+    "p": "dust",
+    "dir": "none",
+    "layer": "ground",
+    "n": 2.2
+   },
+   {
+    "p": "leaves",
+    "dir": "none",
+    "n": 1.4
+   },
+   {
+    "p": "chips",
+    "dir": "none",
+    "n": 0.8
+   },
+   {
+    "k": 2.4,
+    "dur": 0.18
+   },
+   {
+    "snd": "tree_fall",
+    "vol": 1.0,
+    "pitch": [
+     0.9,
+     1.0
+    ]
+   }
+  ],
+  "prop.break": [
+   {
+    "p": "stone_chips",
+    "dir": "none",
+    "n": 1.8
+   },
+   {
+    "p": "dust",
+    "dir": "none",
+    "layer": "ground",
+    "n": 1.4
+   },
+   {
+    "k": 1.6,
+    "dur": 0.14
+   },
+   {
+    "snd": "rock_break",
+    "vol": 1.0,
+    "pitch": [
+     0.9,
+     1.05
+    ]
+   }
+  ],
+  "prop.shred": [
+   {
+    "p": "grass_cut",
+    "dir": "none",
+    "n": 1.6
+   },
+   {
+    "p": "leaves",
+    "dir": "none",
+    "n": 0.8
+   },
+   {
+    "snd": "hit_grass",
+    "vol": 0.8
    }
   ]
  }

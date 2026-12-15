@@ -9,6 +9,12 @@ from pxkit.rig import Character, Pose, Rig
 R = lambda **k: Pose(**k)
 
 
+# Weapon held OVERHEAD and half-lifted, per drawn direction: no single facing-relative number means 'overhead' in a
+# top-down view (it points up the screen, which is BEHIND when facing S and forward when facing N).
+RAISE = {"S": "N", "N": "N", "W": "NE"}
+LIFT = {"S": "NW", "N": "NW", "W": "N"}
+
+
 def build_hero(name: str = "hero", remap=None) -> Character:
     ch = Character(Rig(name, remap=remap or {}))
 
@@ -39,15 +45,16 @@ def build_hero(name: str = "hero", remap=None) -> Character:
         recover=[(R(lean=1, hand_r=(3, -2, -3), weapon=(7, 0, 0, True)), 2),
                  (R(hand_r=(2, 0, -3), weapon=(1, 0, 0, "auto")), 2)])
 
-    # --- heavy axe: long windup with a final 'sink', one active frame, long recovery (weight lives on BOTH sides of the hit)
+    # --- heavy axe: lift, raise OVERHEAD, sink, then ONE active frame slammed forward, and a long recovery with the
+    # head resting low (weight lives on BOTH sides of the hit). Orientation 0 is FORWARD, not up: overhead uses RAISE.
     ch.attack("heavy",
-        windup=[(R(lean=-1, hand_r=(0, 1, 2), hand_l=(0, 0, 1), weapon=(1, 0, 0, True), grip="both"), 3),
-                (R(lean=-1, hand_r=(-1, 1, 4), hand_l=(0, 0, 3), weapon=(0, 0, -1, False), grip="both"), 3),
-                (R(lean=-2, head=(0, 0), torso=(0, 1), hand_r=(-1, 1, 5), hand_l=(0, 0, 4), weapon=(7, 0, -1, False), grip="both"), 2),
-                (R(lean=-2, torso=(0, 1), head=(0, 1), hand_r=(-1, 1, 5), hand_l=(0, 0, 4), weapon=(7, 0, -1, False), grip="both"), 2)],
-        active=[(R(lean=2, leg="stepL", torso=(0, 1), head=(0, 1), hand_r=(3, 0, -1), hand_l=(2, 0, -1), weapon=(2, 0, 0, True), grip="both"), 1)],
-        recover=[(R(lean=2, torso=(0, 1), head=(0, 1), hand_r=(3, 0, -1), hand_l=(2, 0, -1), weapon=(3, 0, 0, True), grip="both"), 4),
-                 (R(lean=1, hand_r=(3, 0, -3), hand_l=(2, 0, -3), weapon=(3, 0, 0, True), grip="both"), 3),
+        windup=[(R(lean=-1, hand_r=(0, 1, 2), hand_l=(0, 0, 1), weapon=(LIFT, 0, 0, "auto"), grip="both"), 3),
+                (R(lean=-1, hand_r=(-1, 1, 4), hand_l=(0, 0, 3), weapon=(RAISE, 0, -1, False), grip="both"), 3),
+                (R(lean=-2, head=(0, 0), torso=(0, 1), hand_r=(-1, 1, 5), hand_l=(0, 0, 4), weapon=(RAISE, 0, -1, False), grip="both"), 2),
+                (R(lean=-2, torso=(0, 1), head=(0, 1), hand_r=(-1, 1, 4), hand_l=(0, 0, 3), weapon=(RAISE, 0, 0, False), grip="both"), 2)],
+        active=[(R(lean=2, leg="stepL", torso=(0, 1), head=(0, 1), hand_r=(3, 0, -1), hand_l=(2, 0, -1), weapon=(0, 0, 0, "auto"), grip="both"), 1)],
+        recover=[(R(lean=2, torso=(0, 1), head=(0, 1), hand_r=(3, 0, -1), hand_l=(2, 0, -1), weapon=(7, 0, 0, "auto"), grip="both"), 4),
+                 (R(lean=1, hand_r=(3, 0, -3), hand_l=(2, 0, -3), weapon=(7, 0, 0, "auto"), grip="both"), 3),
                  (R(hand_r=(2, 0, -3), weapon=(1, 0, 0, "auto")), 3)])
     return ch
 
@@ -82,10 +89,10 @@ def build_foe(name: str, rig_kwargs: dict, telegraph_weight: int = 5, weapon_ori
     ch.add("hurt", [R(lean=-2, head=(0, 1), hand_r=(0, 0, -3), hand_l=(0, 0, -3), weapon=(2, 0, 0, "auto"), dur=100),
                     R(lean=-1, weapon=(2, 0, 0, "auto"), dur=120)], loop=False)
     ch.attack("strike",
-        windup=[(R(lean=-1, hand_r=(0, 1, 2), weapon=(1, 0, 0, True)), telegraph_weight),
-                (R(lean=-2, torso=(0, 1), hand_r=(-1, 1, 4), weapon=(0, 0, -1, False)), telegraph_weight)],
-        active=[(R(lean=1, leg="stepL", hand_r=(3, 0, 0), weapon=(2, 0, 0, True)), 1)],
-        recover=[(R(lean=1, hand_r=(3, 0, -2), weapon=(3, 0, 0, True)), 4), (R(hand_r=(2, 0, -3), weapon=(w, 0, 0, "auto")), 3)])
+        windup=[(R(lean=-1, hand_r=(0, 1, 2), weapon=(LIFT, 0, 0, "auto")), telegraph_weight),
+                (R(lean=-2, torso=(0, 1), hand_r=(-1, 1, 4), weapon=(RAISE, 0, -1, False)), telegraph_weight)],
+        active=[(R(lean=1, leg="stepL", hand_r=(3, 0, 0), weapon=(0, 0, 0, "auto")), 1)],
+        recover=[(R(lean=1, hand_r=(3, 0, -2), weapon=(7, 0, 0, "auto")), 4), (R(hand_r=(2, 0, -3), weapon=(w, 0, 0, "auto")), 3)])
     # death: two falling poses; the lasting pile is the 'remains' prop frame, owned by the game core, not an animation timer
     ch.add("die", [R(lean=-1, head=(0, 1), torso=(0, 1), hand_r=(0, 0, 0), hand_l=(0, 0, 0), weapon=None, dur=110),
                    R(lean=-1, head=(0, 2), torso=(0, 2), legs=(0, 0), hand_r=(0, 0, 0), hand_l=(0, 0, 0), weapon=None, dur=140)], loop=False)

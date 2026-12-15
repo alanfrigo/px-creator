@@ -70,6 +70,13 @@ def main():
     def anim_without_active(o, d):
         edit_json(o / "assets/char/hero.json", lambda j: j["anims"]["slash"]["phases"].__setitem__("active", []))
     def min_gt_max(o, d):     edit_json(d / "vfx.json", lambda j: j["particles"]["dust"].__setitem__("life_min", 9))
+    def floating_prop(o, d):
+        def f(im):
+            cell = im.crop((0, 0, 24, 24)); blank = Image.new("RGBA", (24, 24), (0, 0, 0, 0))
+            im.paste(blank, (0, 0)); im.paste(cell, (0, -1))
+        edit_png(o / "assets/world/boulder.png", f)
+    def prop_no_sheet(o, d):  edit_json(d / "props.json", lambda j: j["props"][0].__setitem__("sheet", "no_such_sheet"))
+    def prop_silent(o, d):    edit_json(d / "props.json", lambda j: j["props"][2].__setitem__("material", "jelly"))
 
     defects = [
         ("alpha antialias pixel", antialias, "partial alpha"),
@@ -89,6 +96,9 @@ def main():
         ("weapon with a missing trail sheet", weapon_no_trail, "trail sheet"),
         ("animation without an active phase", anim_without_active, "lacks a windup/active/recover"),
         ("particle min greater than max", min_gt_max, "greater than its max"),
+        ("scenery prop floating one row up", floating_prop, "base ends on row"),
+        ("prop pointing to a missing sheet", prop_no_sheet, "is not in the manifest"),
+        ("prop whose material has no impact effect", prop_silent, "hits would be silent"),
     ]
     caught = 0
     for name, plant, needle in defects:
