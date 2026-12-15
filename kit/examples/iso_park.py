@@ -221,7 +221,7 @@ def guest(f: int):
         Box(15 + swing, 19, 10 + lift, 17 + swing, 20.6, 16.5 + lift, flat("red", -1)),
         Ellipsoid(16.3, 16, 20.3 + lift, 2.6, 2.6, 2.9, flat("skin", -1)),
         Ellipsoid(15.6, 16, 21.8 + lift, 2.5, 2.7, 1.9, flat("wood", 1)),
-    ])
+    ], dark_outline=True)
 
 
 # name: (frames, rotations, footprint, remap)

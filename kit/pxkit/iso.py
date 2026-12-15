@@ -228,6 +228,7 @@ class Model:
     outline: bool = True   # selective outline: silhouette pixels two shades darker
     meta: dict = field(default_factory=dict)
     contact_shadows: bool = False  # darken horizontal surfaces beside a nearer part
+    dark_outline: bool = False  # outline in the ramp's darkest shade instead: small figures that must read on any floor
 
 
 def _view_to_model(u, v, rot, w, d):
@@ -348,7 +349,7 @@ def render(model: Model, rot: int = 0, pal: dict | None = None, remap: dict | No
                         s += 1
                         break
         if model.outline and any((px + dx, py + dy) not in buf for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
-            s += 2
+            s = SHADES if model.dark_outline else s + 2
         name = f"{ramp_name}{max(1, min(_ramp_len(pal, ramp_name), s))}"
         if remap:
             name = remap.get(name, name)
