@@ -7,6 +7,7 @@ import json
 import shutil
 import sys
 import tempfile
+from dataclasses import replace
 from pathlib import Path
 
 KIT = Path(__file__).resolve().parents[1]
@@ -16,6 +17,7 @@ sys.path.insert(0, str(KIT / "examples"))
 from PIL import Image, ImageFilter
 
 from build_all import build
+from dog_anims import anims as dog_poses, dog as make_dog
 from pxkit.palette import DATA
 from pxkit.validate import check_capture, validate_all
 
@@ -30,6 +32,17 @@ def edit_png(path: Path, fn):
     im = Image.open(path).convert("RGBA")
     fn(im)
     im.save(path)
+
+
+def add_dog(out: Path, poses: dict):
+    """Builds the example four-legged creature into a build folder and lists it in the manifest."""
+    meta = make_dog().build(poses, out / "assets/char", "dog")
+
+    def add(man):
+        for anim, m in meta["anims"].items():
+            man["sheets"][f"char/dog_{anim}.png"] = {"kind": "char", "cell": meta["cell"], "frames": m["frames"], "dirs": 1}
+        man["sheets"]["char/dog.json"] = {"kind": "data"}
+    edit_json(out / "art_manifest.json", add)
 
 
 def main():
@@ -77,6 +90,8 @@ def main():
         edit_png(o / "assets/world/boulder.png", f)
     def prop_no_sheet(o, d):  edit_json(d / "props.json", lambda j: j["props"][0].__setitem__("sheet", "no_such_sheet"))
     def prop_silent(o, d):    edit_json(d / "props.json", lambda j: j["props"][2].__setitem__("material", "jelly"))
+    def sliding_paws(o, d):   # the body advances 2 px less per pose than the planted paws were drawn for
+        add_dog(o, {a: [replace(p, adv=p.adv - 2 if p.adv else 0) for p in v] for a, v in dog_poses().items()})
 
     defects = [
         ("alpha antialias pixel", antialias, "partial alpha"),
@@ -99,6 +114,7 @@ def main():
         ("scenery prop floating one row up", floating_prop, "base ends on row"),
         ("prop pointing to a missing sheet", prop_no_sheet, "is not in the manifest"),
         ("prop whose material has no impact effect", prop_silent, "hits would be silent"),
+        ("creature whose planted paws slide", sliding_paws, "planted paw slides"),
     ]
     caught = 0
     for name, plant, needle in defects:
@@ -109,6 +125,14 @@ def main():
         hit = any(needle in e for e in rep["errors"])
         caught += hit
         print(("CAUGHT " if hit else "MISSED ") + name + ("" if hit else f"   (errors: {rep['errors'][:2]})"))
+
+    # positive control: the example creature as authored must pass (its paws are nailed to the floor)
+    out = work / "dog_ok"
+    shutil.copytree(base_out, out)
+    add_dog(out, dog_poses())
+    dog_rep = validate_all(out, work / "base_data")
+    dog_ok = not dog_rep["errors"] and not dog_rep["warnings"]
+    print(("PASSED " if dog_ok else "FAILED ") + "the example creature is accepted" + ("" if dog_ok else f"   ({dog_rep})"))
 
     # screenshot check: bilinear blur must break the uniform-block rule, a clean nearest scale must pass
     shot = work / "shot_clean.png"
@@ -121,10 +145,30 @@ def main():
     print(("CAUGHT " if blur_caught else "MISSED ") + "screenshot with a bilinear filter")
     print(("PASSED " if clean_ok else "FAILED ") + "clean nearest screenshot is accepted")
     caught += blur_caught
-    total = len(defects) + 1
+
+    # screen composition: the clean test screen must pass, each planted composition defect must be reported
+    import composition_check
+    from composition_check import VARIANTS, build as build_screen
+    composition_check.ASSETS = base_out / "assets"          # the fresh build, not whatever is in out/
+    from pxkit.compose import check_composition
+    comp_total = 0
+    for name, kw, needle in VARIANTS:
+        ground, layers, cap = build_screen(**kw)
+        rep = check_composition(ground, layers, text_cap=cap)
+        found = rep["errors"] + rep["warnings"]
+        if needle is None:
+            clean_ok = clean_ok and not found
+            print(("PASSED " if not found else "FAILED ") + "clean test screen has no composition finding" +
+                  ("" if not found else f"   ({found[:2]})"))
+            continue
+        comp_total += 1
+        hit = any(needle in e for e in found)
+        caught += hit
+        print(("CAUGHT " if hit else "MISSED ") + "screen: " + name + ("" if hit else f"   (found: {found[:2]})"))
+    total = len(defects) + 1 + comp_total
     print(f"DEFECTS CAUGHT {caught}/{total}")
     shutil.rmtree(work, ignore_errors=True)
-    sys.exit(0 if caught == total and clean_ok else 1)
+    sys.exit(0 if caught == total and clean_ok and dog_ok else 1)
 
 
 if __name__ == "__main__":

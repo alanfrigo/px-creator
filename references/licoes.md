@@ -14,6 +14,10 @@ Quase tudo aqui só aparece em movimento ou em jogo real. Leia antes de começar
 - **Mira e direção de andar escrevendo no mesmo campo**: o herói sempre olha para onde anda. Estrafe é opção do núcleo.
 - **Movimento que atravessa corpos** (rolamento, salto) precisa ser isento da separação suave entre corpos, senão para no meio; escreva o teste de distância percorrida antes da apresentação.
 - **Escudo de 2 px de lado e atrás do corpo em L/E = escudo invisível**: item da mão esquerda à frente do corpo em todas as direções exceto N.
+- **Pata apoiada patinando**: o corpo andava de forma contínua enquanto a pose ficava parada. Prenda o avanço à pose (`adv`):
+  o corpo anda quando a pose começa, e a pata no chão recua o mesmo tanto na célula. O validador mede (`foot_slip`).
+- **Quadrúpede que desliza com duas poses**: corrida precisa de apoio, empurrão e voo (galope em 6 poses no exemplo).
+- **Perna de 1–2 px na cor do pelo some em chão claro**: um degrau mais escuro na perna e pata em tinta.
 
 ## Mundo, sombras e atmosfera
 - **Sombra flutuando**: posicionada pelo centro do sprite. **Meça a borda inferior** e centre a sombra nela.
@@ -26,6 +30,21 @@ Quase tudo aqui só aparece em movimento ou em jogo real. Leia antes de começar
 - **Marca no chão precisa contrastar com o chão**, e um teste que só conta marcas não vê isso.
 - **Elipse achatada calculada vira caixa** quando tem poucos pixels: desenhe à mão como matriz de texto.
 
+## Composição e leitura da tela (`composicao-e-legibilidade.md`)
+- **Arte que passa no validador e tela ilegível**: o validador olha sprite por sprite. Monte a tela em camadas e rode `check_composition`.
+- **Ator virou ponto**: a resolução nativa foi escolhida pela janela ou pelo tamanho do campo, não pelo ator. Altura nativa ≤ 16× a altura do ator.
+- **Campo grande encolhido para caber**: dá para ver tudo e não dá para ler nada. Câmera que segue com antecipação + indicadores de borda; se precisar ver mais, atores maiores **desenhados**.
+- **Painéis laterais fixos** deixam o jogo numa faixa estreita no meio: barras finas nas bordas, ícone + número, ≤ 12% da tela.
+- **Texto com traço mais fino que o pixel do jogo**: fonte desenhada na resolução da janela sobre a cena ampliada. Fonte bitmap na grade nativa (a captura com `check_capture` pega se a UI estiver nela).
+- **Texto de 3–4 px**: letras se confundem. Maiúscula ≥ 7 px, contorno de 1 px sobre a cena.
+- **Chão de pixel sorteado** é a textura mais barulhenta possível e compete com os atores: manchas largas, degraus vizinhos de rampa, detalhe raro.
+- **Grade densa de obstáculos com detalhe forte**: os atores somem entre as caixas. Obstáculo com menos contraste interno que ator.
+- **Contorno escuro some no escuro** (noite, caverna, asfalto): meça em cada estado de luz; contorno seletivo mais claro, luz própria, ou ator fora do escurecimento ambiente.
+- **Efeito claro some em chão claro** (e médio some em tudo): núcleo claro + borda escura de 1 px.
+- **Explosão como círculos sobrepostos** vira mancha sem forma: quadros desenhados com núcleo, borda e direção, e a rampa descendo a cada quadro.
+- **Marcas no chão sem limite** cobrem tudo no fim de uma luta longa: pool com limite, a mais velha some em xadrez; desenhe-as com o degrau escuro do próprio chão.
+- **Luz em gradiente suave** mostra anéis e é a única coisa "lisa" num mundo de pixels: luz em 3–4 degraus de claridade na grade nativa.
+
 ## VFX
 - **Nenhum efeito é aprovado por captura estática**: o feixe parecia um poste branco parado só quando rodava.
 - **Cone sem direção** jogava tudo para o mesmo lado: sem direção, três cones a 120°.
@@ -35,6 +54,10 @@ Quase tudo aqui só aparece em movimento ou em jogo real. Leia antes de começar
 - **Rastro de estocada na borda da célula** parecia um toco solto: o efeito nasce **na ponta da arma**; uma folha por alcance.
 - **Efeito escrito errado (preset/folha/som inexistente) não dá erro**, só não toca: o validador resolve as referências. **Evento novo sem `play(...)` no despachante fica mudo**: veja o efeito acontecer numa captura.
 - **Partículas fora da tela custam**: ignore rajadas fora da vista e mantenha o orçamento por camada.
+- **Coroa de splash com colunas iguais lê como cerca**: jatos na borda do anel, alturas e inclinações diferentes, centro
+  baixo. O splash é uma sequência (sombra → amassado → coroa → gotas → anéis → volta à tona), não uma nuvem.
+- **Poeira de chão desenhada por cima do ator**: separe os efeitos em uma camada abaixo e outra acima dos atores.
+- **Poeira da cor do piso não existe**: dê ao material um preset um ou dois degraus mais escuro que o chão.
 
 ## Verificação
 - **Vídeo acha o que a imagem não acha** (inimigos que nunca atacavam: distância de teste 80 px contra aggro 78; baús fora de alcance; primeiro raio mirando célula vazia).

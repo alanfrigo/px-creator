@@ -1,0 +1,23 @@
+# Medium dog, caramel coat, facing RIGHT. Interior pixels only: the outline is generated.
+# Light comes from the top-left: highlight on the back (a), base (b), shade underneath (c), cream chest (e).
+# 'long' = body stretched in the flight, 'arch' = back arched with the legs gathered.
+size: 12x6
+legend:
+  a = amber2
+  b = amber3
+  c = earth2
+  e = earth1
+frame: long
+..aaaaaaaa..
+.aaabbbbbbb.
+abbbbbbbbbbb
+bbbbbbbbbeee
+.bbbbbbbbeec
+..cccccccc..
+frame: arch
+...aaaaaa...
+..aaabbbbb..
+.abbbbbbbbb.
+.bbbbbbbbbee
+..bbbbbbbeec
+...cccccc...

@@ -1,0 +1,21 @@
+# Tail at the rump (left, the dog faces right). 'up' curls over the back, 'back' streams out behind a running dog.
+size: 4x4
+legend:
+  b = amber3
+  e = earth1
+  c = earth2
+frame: up
+e...
+bb..
+.bb.
+..bc
+frame: back
+....
+ebbb
+...b
+....
+frame: wag
+....
+.e..
+bb..
+.bbc

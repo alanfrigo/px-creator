@@ -3,11 +3,9 @@
 Skill do Claude Code + kit de código para criar **animação, VFX e game feel em pixel art nativo** (16×16, sem
 ampliar, sem antialias, sem alfa parcial), com um validador que impede os erros mais comuns.
 
-> **Branch `cenario-e-template-godot`: em teste, ainda não está no `master`.** Traz o projeto-modelo Godot 4
-> (`kit/godot/`) e o método de cenário e props (`references/cenario-e-props.md`, `kit/pxkit/world.py`). Verificado:
-> o validador (0 erros) e o teste de defeitos (21 de 21) passam, e o projeto roda e foi gravado no Godot 4.7.2 no
-> Windows com o jogador automático. **Não verificado:** jogar com teclado e mouse, o macOS, qualquer som (as receitas
-> só têm nomes de som). Próximas peças: personagens e criaturas, depois HUD e lições.
+> **Estado:** o validador (0 erros) e o teste de defeitos (29 de 29: arte, dados, movimento, captura e composição da tela) passam,
+> e o projeto-modelo Godot roda e foi gravado no Godot 4.7.2 no Windows com o jogador automático. **Não verificado:**
+> jogar com teclado e mouse, o macOS, qualquer som (as receitas só têm nomes de som).
 
 O objetivo é que o Claude, ao receber um pedido como *"faça um golpe de maça pesado com impacto em pedra"*, siga um
 método testado (antecipação → impacto → recuperação, hit-stop, partículas por dados, materiais, paleta fechada) e
@@ -18,6 +16,27 @@ entregue arte e efeitos que passam por validação automática, em vez de um spr
 *À esquerda o golpe só funciona (o alvo nem reage). À direita é o mesmo golpe com hit-stop, flash em degraus, rastro,
 anel de choque, faíscas e cavacos. Gerado por `kit/examples/demo_combat.py`; o GIF animado está em
 [`exemplos/combat_basic_vs_polished.gif`](exemplos/combat_basic_vs_polished.gif).*
+
+## A tela inteira precisa se ler, não só o sprite
+
+Um sprite pode passar no validador e o jogo ainda ser ilegível: ator pequeno demais para a tela, contorno sumindo no chão
+escuro, chão mais agitado que os personagens, efeito da cor do chão, HUD comendo a área de jogo, texto fino demais.
+`kit/pxkit/compose.py` mede a tela em camadas (tamanho do ator, contraste de claridade, ruído do chão, efeito, marcas no
+chão, HUD e texto) com limites numéricos, e `references/composicao-e-legibilidade.md` explica cada regra e a correção.
+
+![Mesma tela de teste: limpa e com um defeito de composição plantado por vez](exemplos/composicao.png)
+
+*Gerado por `kit/examples/composition_check.py`: a tela limpa passa e cada variação planta um defeito, que a medição pega.*
+
+## Uma cena pedida em uma frase
+
+Casal tomando sol, cachorro caramelo correndo atrás de uma bolinha e uma bola de criança caindo na piscina: galope com
+patas que não patinam, quiques com gravidade, mordida com antecipação e hit-stop, splash em camadas e loop sem emenda.
+O que foi decidido, medido e corrigido está em [`references/exemplo-cena-piscina.md`](references/exemplo-cena-piscina.md).
+
+![Cena de piscina: casal ao sol, cachorro atrás da bolinha e bola caindo na água](exemplos/cena-piscina.gif)
+
+*Gerado por `kit/examples/scene_pool.py`.*
 
 ## Um jogo que já usa tudo isso
 
@@ -35,13 +54,13 @@ funda, parede de 47 peças). É o ponto de partida recomendado para qualquer jog
 | Parte | Conteúdo |
 |---|---|
 | `SKILL.md` | a skill: regras inegociáveis, fluxo de trabalho, comandos do kit |
-| `references/` | o método, em PT-BR: arte nativa, cenário e props, animação, VFX, game feel, personagens e criaturas, integração com o motor, verificação, lições e receitas |
+| `references/` | o método, em PT-BR: arte nativa, composição e legibilidade da tela, cenário e props, animação, VFX, game feel, personagens e criaturas, integração com o motor, verificação, lições e receitas |
 | `kit/` | implementação de referência em Python + Pillow, independente de motor |
 | `exemplos/` | o resultado esperado, para comparar com o que você gerar |
 
-O kit traz um herói e três inimigos de exemplo (esqueleto, goblin, cavaleiro, com silhueta e cor próprias, telegraph e restos), 6 armas em 8 orientações (espada, machado, maça, lança, adaga, cajado), 38 receitas de efeito e 17 presets de partícula. Além disso: personagem montado por peças com poses relativas à direção (leste = espelho exato de oeste), fases de ataque
+O kit traz um herói e três inimigos de exemplo (esqueleto, goblin, cavaleiro, com silhueta e cor próprias, telegraph e restos), 6 armas em 8 orientações (espada, machado, maça, lança, adaga, cajado), 50 receitas de efeito e 20 presets de partícula. Além disso: personagem montado por peças com poses relativas à direção (leste = espelho exato de oeste), fases de ataque
 com pesos, armas em 8 orientações, partículas orientadas por dados, receitas evento → camadas (partículas, sprite, luz,
-tremor, flash, som), hit-stop por ator, matriz de materiais, validador e GIFs de demonstração.
+tremor, flash, som), montador de quadrúpede em vista lateral, hit-stop por ator, matriz de materiais, validador e GIFs de demonstração.
 
 ## Requisitos
 
@@ -80,7 +99,7 @@ pasta `pixel-anim-vfx-kit/` com o `SKILL.md` na raiz dela.
 cd ~/.claude/skills/pixel-anim-vfx-kit/kit      # ou onde você clonou
 pip3 install pillow
 python3 -I examples/build_all.py        # deve terminar em: VALIDATION OK
-python3 -I tests/test_validator.py      # deve terminar em: DEFECTS CAUGHT 18/18
+python3 -I tests/test_validator.py      # deve terminar em: DEFECTS CAUGHT 29/29
 python3 -I examples/demo_combat.py      # gera out/combat_basic_vs_polished.gif
 ```
 
@@ -120,15 +139,15 @@ porte os scripts dele. A integração está descrita em `references/integracao-m
 SKILL.md                  a skill
 references/               o método (leia a partir de receitas.md se tiver pressa)
 kit/
-  pxkit/                  px.py  draw.py  rig.py  weapons.py  runtime.py
-                          particles.py  vfxart.py  fx.py  feel.py  world.py  validate.py  preview.py
+  pxkit/                  px.py  draw.py  rig.py  creature.py  weapons.py  runtime.py
+                          particles.py  vfxart.py  fx.py  feel.py  world.py  validate.py  compose.py  preview.py
   data/                   palette.json  weapons.json  vfx.json  enemies.json  props.json
-  art/                    parts/*.px  props/*.px
+  art/                    parts/*.px  props/*.px  creature/*.px  pool/*.px
   examples/               build_all.py  demo_combat.py  peek.py  peek_sheet.py  hero_anims.py  world_preview.py
-                          shots_to_gif.py
-  tests/                  test_validator.py (planta 21 defeitos e exige que todos sejam pegos)
+                          shots_to_gif.py  composition_check.py  dog_anims.py  pool_art.py  scene_pool.py
+  tests/                  test_validator.py (planta 29 defeitos e exige que todos sejam pegos)
   godot/                  projeto-modelo Godot 4 (arena jogável); scripts/ é a porta do pxkit para o motor
-exemplos/                 resultado esperado (combate, elenco de personagens)
+exemplos/                 resultado esperado (combate, elenco de personagens, composição da tela, cena de piscina)
 ```
 
 ## O que é e o que não é
@@ -141,8 +160,8 @@ exemplos/                 resultado esperado (combate, elenco de personagens)
   ainda **não toca som**.
 - O projeto Godot foi testado só no Godot 4.7.2 no Windows, e só com o jogador automático: a jogabilidade com teclado
   e mouse é o seu teste.
-- Não há exemplo pronto de personagem em 8 direções, criatura de quatro patas, voador nem chefe; a técnica está descrita
-  nas referências, sem código.
+- O quadrúpede de exemplo é de vista lateral, virado para um lado. Não há exemplo pronto de personagem em 8 direções,
+  quadrúpede em vista de cima, voador nem chefe; a técnica está descrita nas referências, sem código.
 - Testado no Windows com Python 3.12 e Pillow 13. Em outros sistemas deve funcionar (só usa `pathlib` e Pillow), mas a
   primeira execução é o teste.
 

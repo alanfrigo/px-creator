@@ -167,6 +167,22 @@ def check_props(data_dir: Path, manifest: dict, vfx: dict, rep: dict):
             err.append(f"prop '{pid}': falls but there is no tree_fall sheet")
 
 
+def check_motion(assets: Path, manifest: dict, rep: dict):
+    """A paw (or foot) on the ground must not slide. Sheets built by creature.py carry the measure, per animation, in their JSON:
+    px a planted paw moves in the world between two consecutive poses (see creature.foot_slip)."""
+    for rel, meta in manifest["sheets"].items():
+        f = assets / rel
+        if meta["kind"] != "data" or f.suffix != ".json" or not f.exists():
+            continue
+        for name, anim in (json.loads(f.read_text(encoding="utf-8")).get("anims") or {}).items():
+            slip = anim.get("foot_slip", 0)
+            if slip > 1:
+                rep["errors"].append(f"{rel}: anim '{name}': a planted paw slides {slip} px; move the body by the pose's `adv` "
+                                     f"or keep the paw where it landed")
+            elif slip == 1:
+                rep["warnings"].append(f"{rel}: anim '{name}': a planted paw slides 1 px")
+
+
 def validate_all(out_dir: Path, data_dir: Path, palette_path: Path | None = None) -> dict:
     rep = {"errors": [], "warnings": [], "checked": 0}
     out_dir, data_dir = Path(out_dir), Path(data_dir)
@@ -194,6 +210,7 @@ def validate_all(out_dir: Path, data_dir: Path, palette_path: Path | None = None
     if cj.exists():
         char_json = json.loads(cj.read_text(encoding="utf-8"))
     check_data(data_dir, manifest, char_json, pal, rep)
+    check_motion(assets, manifest, rep)
     return rep
 
 

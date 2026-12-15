@@ -132,6 +132,73 @@ def sparkle(cell: int = 8, frames: int = 4, pal=None) -> Image.Image:
     return strip(out)
 
 
+def water_crown(cell_w: int = 32, cell_h: int = 24, pal=None) -> Image.Image:
+    """The crown of a splash, 8 frames: jets leave the RIM of a foam ring (the middle stays low, that is where the thing went in),
+    splay outwards, break into drops and fall back. The water line is row cell_h - 6, so play it with off [0, -6]. Heights are
+    chosen per frame (no scaling, no alpha). A crown of evenly spaced straight columns reads as a fence: vary height and lean."""
+    pal = pal or PALETTE
+    hi, mid, lo = rgba("glint", pal), rgba("water1", pal), rgba("water3", pal)
+    jets = [(-11, 9), (-8, 14), (-4, 8), (0, 5), (3, 7), (7, 15), (10, 10), (13, 6)]   # (x from centre, full height)
+    rise = [0.45, 0.85, 1.0, 0.90, 0.68, 0.44, 0.22, 0.08]                             # share of the full height, per frame
+    half = [7, 9, 11, 12, 13, 14, 15, 15]                                              # half width of the foam ring
+    out, cx, base = [], cell_w // 2, cell_h - 6
+    for f, (k, w) in enumerate(zip(rise, half)):
+        im = blank(cell_w, cell_h)
+        for y in range(cell_h):                                                        # foam ring, dark underside only at first
+            for x in range(cell_w):
+                nx, ny = (x + 0.5 - cx) / w, (y + 0.5 - base) / 3.5
+                d = nx * nx + ny * ny
+                if 0.55 <= d <= 1.15 and not (f >= 4 and checker(x, y, f)):
+                    if ny > 0.6 and f >= 3:
+                        continue
+                    im.putpixel((x, y), hi if ny < 0.45 else lo)
+        for n, (jx, full) in enumerate(jets):
+            h = round(full * k)
+            if h < 2:
+                continue
+            side = 1 if jx > 0 else -1 if jx < 0 else 0
+            for up in range(h + 1):
+                x = cx + jx + side * (up * up * abs(jx) // (22 * max(1, full)))        # splays more the higher it goes
+                c = lo if up == 0 and f < 3 else hi if up >= h * 0.25 else mid
+                if f >= 4 and up < h - 3:                                              # the column breaks from below
+                    continue
+                put(im, x, base - up, c)
+                if up < h * 0.35:                                                      # thick only at the foot
+                    put(im, x + (-side or 1), base - up, c)
+            if f >= 2:                                                                 # a drop thrown off the tip
+                tx = cx + jx + side * (2 + f // 2) + (n % 2)
+                ty = base - round(full * rise[2]) - 2 + max(0, f - 3) * 3 + n % 3
+                put(im, tx, ty, hi)
+                put(im, tx, ty + 1, hi if n % 2 else mid)
+        out.append(im)
+    return strip(out)
+
+
+def water_ripple(cell_w: int = 48, cell_h: int = 26, frames: int = 8, pal=None) -> Image.Image:
+    """A ring spreading on water, seen at an angle (vertical radius = half the horizontal). Lit on the far-left arc; the last
+    frames thin out in a checkerboard."""
+    pal = pal or PALETTE
+    hi, mid = rgba("glint", pal), rgba("water1", pal)
+    out = []
+    for f in range(frames):
+        t = f / (frames - 1)
+        rx = 7 + 16 * t
+        ry = rx * 0.5
+        im = blank(cell_w, cell_h)
+        for y in range(cell_h):
+            for x in range(cell_w):
+                dx, dy = x + 0.5 - cell_w / 2, y + 0.5 - cell_h / 2
+                d = math.hypot(dx / rx, dy / ry)
+                if abs(d - 1.0) * ry <= (0.75 if t < 0.5 else 0.55):
+                    if f >= frames - 3 and checker(x, y, f):
+                        continue
+                    im.putpixel((x, y), hi if (dx + 2 * dy) < -rx * 0.35 and f < frames - 2 else mid)
+                elif f < frames - 3 and dy > 0 and abs(d - (1.0 - 1.6 / rx)) * ry <= 0.55:
+                    im.putpixel((x, y), rgba("water3", pal))        # the trough in front of the crest: depth, and contrast
+        out.append(im)
+    return strip(out)
+
+
 def draw_bolt(img: Image.Image, p0, p1, seed: int, age_ratio: float = 0.0, pal=None, jag: float = 6.0) -> None:
     """Lightning between two points: irregular polyline along Bresenham, 1 px core + a halo pixel.
     Re-roll `seed` every ~2 frames so it crackles. Cools from glint/bolt3 to bolt3/bolt2 without any alpha."""
@@ -159,6 +226,8 @@ def all_sheets(pal=None) -> dict:
         "shock_ring": (ring_sheet(48, 5, "stone1", 4, 20, pal=pal), 48, 48),
         "smoke_puff": (smoke_puff(pal=pal), 16, 16),
         "sparkle": (sparkle(pal=pal), 8, 8),
+        "water_crown": (water_crown(pal=pal), 32, 24),
+        "water_ripple": (water_ripple(pal=pal), 48, 26),
     }
     return sheets
 

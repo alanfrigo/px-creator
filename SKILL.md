@@ -1,6 +1,6 @@
 ---
 name: pixel-anim-vfx-kit
-description: Método e kit de código (Python + Pillow, independente de motor) para criar animação, VFX e game feel em pixel art nativo (ex.: 16x16) para jogos 2D, sem nunca ampliar, girar em ângulo livre, suavizar nem usar alfa parcial. Inclui personagem montado por peças com poses relativas à direção, fases antecipação/impacto/recuperação, armas em 8 orientações, partículas de pixel orientadas por dados, receitas evento→camadas (partículas, sprite, luz, tremor, flash, som), hit-stop, matriz de materiais, validador automático com teste de defeitos plantados, e gravação de GIFs/folhas de contato. Use sempre que o usuário pedir animação em pixel art, efeitos visuais (VFX), partículas, juice/game feel, impacto de golpes, um golpe/arma/efeito/material novo, ou um personagem/inimigo/criatura animado num jogo 2D de pixel art (Godot, Unity, GameMaker ou outro), mesmo sem citar a palavra "skill". Não use para modelos 3D, nem para ilustração estática livre, nem para números de balanceamento.
+description: Método e kit de código (Python + Pillow, independente de motor) para criar animação, VFX e game feel em pixel art nativo (ex.: 16x16) para jogos 2D, sem nunca ampliar, girar em ângulo livre, suavizar nem usar alfa parcial. Inclui personagem montado por peças com poses relativas à direção, fases antecipação/impacto/recuperação, armas em 8 orientações, partículas de pixel orientadas por dados, receitas evento→camadas (partículas, sprite, luz, tremor, flash, som), hit-stop, matriz de materiais, regras medidas de composição e legibilidade da tela (tamanho do ator pela resolução, contraste com o chão, HUD, texto), validador automático com teste de defeitos plantados, e gravação de GIFs/folhas de contato. Use sempre que o usuário pedir animação em pixel art, efeitos visuais (VFX), partículas, juice/game feel, impacto de golpes, tela ilegível ou poluída, um golpe/arma/efeito/material novo, ou um personagem/inimigo/criatura animado num jogo 2D de pixel art (Godot, Unity, GameMaker ou outro), mesmo sem citar a palavra "skill". Não use para modelos 3D, nem para ilustração estática livre, nem para números de balanceamento.
 ---
 
 # Animação, VFX e game feel em pixel nativo (kit de referência)
@@ -58,13 +58,19 @@ conteúdo, polir um punhado de ações até o fim. Falta de "peso" nunca se reso
 9. **Acessibilidade e predefinições** (Subtle/Balanced/Cinematic, reduzir flashes/tremor/movimento) mudam só
    intensidade de apresentação, nunca dano, velocidade ou tempo de combate.
 10. **O que não foi visto em movimento não está validado.** Captura estática esconde metade dos defeitos.
+11. **A tela se lê antes do sprite.** Resolução nativa escolhida pelo ator (altura nativa ≤ 16× a altura do ator; nunca
+    encolher o ator para caber mais mundo), figura separada do chão por **claridade**, chão mais calmo que os atores, efeito
+    visível contra o que está embaixo, marcas no chão mais quietas que os atores, HUD ≤ 12% e nas bordas, texto bitmap com
+    maiúscula ≥ 7 px e contraste ≥ 4,5:1. Medido em camadas por `pxkit/compose.py`.
 
 ## Fluxo
 
 1. **Entender o pedido e escolher a receita** em `references/receitas.md` (golpe novo, efeito, preset de partícula,
    material, personagem, objeto com sombra, demo/GIF). Se o pedido mexer em mecânica, defina os números primeiro
    (`kit/data/weapons.json`) e só depois a apresentação.
-2. **Arte**: `references/arte-nativa.md` (formato `.px`, paleta, geração por código, derivação de quadros).
+2. **Tela, antes de desenhar**: fixe a resolução nativa pelo tamanho do ator, a câmera, onde fica a HUD e a fonte
+   (`references/composicao-e-legibilidade.md`). Mudar isso depois obriga a redesenhar.
+   **Arte**: `references/arte-nativa.md` (formato `.px`, paleta, geração por código, derivação de quadros).
    Chão, água, paredes, árvores, pedras e o que quebra: `references/cenario-e-props.md` (código em `kit/pxkit/world.py`).
 3. **Animação**: `references/animacao.md` (peças + poses relativas à direção, fases com pesos, armas em 8
    orientações, ciclos, esquiva, reações, morte). Humanoides e criaturas de quatro patas:
@@ -87,16 +93,23 @@ o executável costuma ser `python3` (use `python3 -I ...` se `python` não exist
 | `python -I examples/peek.py slash sword out/slash.png 8` | folha de contato de uma animação, 4 direções, arma incluída |
 | `python -I examples/peek_sheet.py slash_sword out/s.png 4` | olhar uma folha de VFX/arma ampliada sobre xadrez |
 | `python -I examples/world_preview.py out/world.png` | cena de teste do cenário (chão, terra, lago, parede, objetos) e as folhas dele |
-| `python -I tests/test_validator.py` | planta 21 defeitos e exige que todos sejam pegos (`DEFECTS CAUGHT 21/21`) |
+| `python -I examples/composition_check.py` | tela de teste em camadas + um defeito de composição plantado por regra → `out/composition.png` |
+| `python -I examples/scene_pool.py` | cena aprovada como exemplo (ambiente calmo, cachorro em galope, splash) → `out/scene_pool/` |
+| `python -I tests/test_validator.py` | planta 29 defeitos (arte, dados, movimento, captura e composição) e exige que todos sejam pegos (`DEFECTS CAUGHT 29/29`) |
 
 Elenco de exemplo (`kit/art/parts/*.px`, `FOES` em `examples/hero_anims.py`): herói, esqueleto, goblin e cavaleiro.
 Para um inimigo novo, copie as 4 peças de um deles, troque cores e silhueta e registre um item em `FOES`; o
 ataque `strike` já traz o telegraph.
 
+Quadrúpede em vista lateral: `pxkit/creature.py` e `examples/dog_anims.py`. A cena que junta criatura, objeto com física,
+água e personagens parados está em `references/exemplo-cena-piscina.md`: leia antes de montar uma cena parecida.
+
 Mapa do kit: `pxkit/px.py` (matriz de texto), `draw.py` (primitivas), `rig.py` (personagem por peças e fases),
+`creature.py` (quadrúpede e medida de pata deslizando),
 `weapons.py` (8 orientações), `runtime.py` (escolha de quadro por fase/peso), `particles.py` (partículas),
 `vfxart.py` (sprites de efeito), `fx.py` (evento → camadas), `feel.py` (tremor, recuo, flash, hit-stop),
-`world.py` (cenário: tiles, grade dupla, blob de 47, árvores, pedras, moitas), `validate.py`, `preview.py`
+`world.py` (cenário: tiles, grade dupla, blob de 47, árvores, pedras, moitas), `validate.py`, `compose.py`
+(composição e legibilidade da tela), `preview.py`
 (folhas de contato e GIF). Dados em `kit/data/`, peças em `kit/art/`.
 
 ## Entrega mínima
@@ -105,6 +118,7 @@ Mapa do kit: `pxkit/px.py` (matriz de texto), `draw.py` (primitivas), `rig.py` (
 - Validador verde (cor, alfa binário, grade, pés na linha certa, orçamento de cor) e, se o validador mudou,
   teste de defeitos plantados.
 - Captura nativa **e** ampliada, e **um GIF/vídeo curto** de cada ação nova, olhado de fato (1º, meio e último quadro).
+- Composição verde (`check_composition`) no quadro de pico do impacto mais forte, em cada estado de luz e na tela mais cheia.
 - Número de desempenho se o orçamento de partículas/luz mudou.
 - Relato honesto: o que não foi ouvido, jogado ou medido em hardware fraco. Os números de timing deste kit são
   **pontos de partida**; só o teste de jogo os confirma.
@@ -112,8 +126,9 @@ Mapa do kit: `pxkit/px.py` (matriz de texto), `draw.py` (primitivas), `rig.py` (
 ## Limites conhecidos do kit
 
 O kit offline (Python) **não desenha luz** (camada `l`) nem flash de tela (camada `f`): registra em `fx.log`; o
-projeto-modelo Godot desenha os dois. O projeto-modelo **não toca som** ainda (as camadas `snd` só são registradas). Personagem com 8 direções (diagonais desenhadas), criaturas de quatro patas,
-voadores e chefes grandes não têm exemplo pronto; a técnica está descrita nas referências.
+projeto-modelo Godot desenha os dois. O projeto-modelo **não toca som** ainda (as camadas `snd` só são registradas). O quadrúpede de exemplo é só de vista lateral, virado para um lado.
+Personagem com 8 direções (diagonais desenhadas), quadrúpede em vista de cima, voadores e chefes grandes não têm exemplo
+pronto; a técnica está descrita nas referências.
 
 ## Quando perguntar
 

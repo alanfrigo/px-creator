@@ -1,0 +1,26 @@
+# A small red ball. 6x6, outlined in its own darkest red (an item is not an actor: no ink outline), light from the top-left.
+# Two frames: in the air, and squashed for the one frame it touches the ground (the base of both is row 6).
+size: 8x8
+legend:
+  o = blood3
+  r = blood1
+  s = blood2
+  H = glint
+frame: round
+........
+..oooo..
+.oHrrro.
+.orrrso.
+.orrsso.
+.osssso.
+..oooo..
+........
+frame: squash
+........
+........
+........
+..ooooo.
+.oHrrrso
+.orrssso
+..ooooo.
+........

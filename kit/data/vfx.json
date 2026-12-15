@@ -398,6 +398,49 @@
    "size0": 1,
    "size1": 1,
    "wind": 1.0
+  },
+  "deck_dust": {
+   "count_min": 3,
+   "count_max": 5,
+   "shape": "area",
+   "radius": 3,
+   "speed_min": 5,
+   "speed_max": 16,
+   "up_min": 4,
+   "up_max": 12,
+   "z0": 1,
+   "gravity": -14,
+   "drag": 1.2,
+   "life_min": 0.3,
+   "life_max": 0.6,
+   "colors": [
+    "earth2",
+    "earth2",
+    "bone3"
+   ],
+   "size0": 2,
+   "size1": 1
+  },
+  "splash_drops": {
+   "count_min": 10,
+   "count_max": 14,
+   "shape": "ring",
+   "radius": 4,
+   "speed_min": 14,
+   "speed_max": 48,
+   "up_min": 60,
+   "up_max": 140,
+   "z0": 3,
+   "gravity": 420,
+   "life_min": 0.3,
+   "life_max": 0.6,
+   "colors": [
+    "glint",
+    "glint",
+    "water1"
+   ],
+   "size0": 2,
+   "size1": 1
   }
  },
  "materials": {
@@ -1219,6 +1262,118 @@
    {
     "snd": "hit_grass",
     "vol": 0.8
+   }
+  ],
+  "step.deck": [
+   {
+    "p": "deck_dust",
+    "dir": "none",
+    "layer": "ground",
+    "n": 0.35
+   }
+  ],
+  "ball.bounce": [
+   {
+    "p": "deck_dust",
+    "dir": "none",
+    "layer": "ground",
+    "n": 0.3
+   },
+   {
+    "snd": "ball_bounce",
+    "vol": 0.6,
+    "pitch": [
+     0.95,
+     1.1
+    ]
+   }
+  ],
+  "ball.catch": [
+   {
+    "s": "sparkle",
+    "fps": 30,
+    "layer": "top",
+    "off": [
+     1,
+     -10
+    ]
+   },
+   {
+    "snd": "ball_catch",
+    "vol": 0.8
+   },
+   {
+    "snd": "bark",
+    "vol": 0.7,
+    "pitch": [
+     0.95,
+     1.05
+    ],
+    "delay": 0.12
+   }
+  ],
+  "pool.glint": [
+   {
+    "s": "sparkle",
+    "fps": 10,
+    "layer": "ground"
+   }
+  ],
+  "splash.big": [
+   {
+    "s": "water_crown",
+    "fps": 14,
+    "layer": "top",
+    "off": [
+     0,
+     -6
+    ]
+   },
+   {
+    "s": "water_ripple",
+    "fps": 11,
+    "layer": "ground"
+   },
+   {
+    "s": "water_ripple",
+    "fps": 9,
+    "layer": "ground",
+    "delay": 0.34
+   },
+   {
+    "p": "splash_drops",
+    "dir": "none",
+    "layer": "top",
+    "n": 1.4
+   },
+   {
+    "snd": "splash_big",
+    "vol": 1.0,
+    "pitch": [
+     0.95,
+     1.05
+    ]
+   }
+  ],
+  "splash.small": [
+   {
+    "s": "water_ripple",
+    "fps": 11,
+    "layer": "ground"
+   },
+   {
+    "p": "splash_drops",
+    "dir": "none",
+    "layer": "top",
+    "n": 0.45
+   },
+   {
+    "snd": "splash_small",
+    "vol": 0.6,
+    "pitch": [
+     0.95,
+     1.1
+    ]
    }
   ]
  }

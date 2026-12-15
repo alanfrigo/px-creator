@@ -1,6 +1,7 @@
 # Personagens humanoides e criaturas
 
-Kit: `pxkit/rig.py` (humanoide por peças). Criaturas de quatro patas e voadores seguem a mesma filosofia com outro montador.
+Kit: `pxkit/rig.py` (humanoide por peças). Criaturas de quatro patas em vista lateral usam `pxkit/creature.py`;
+voadores seguem a mesma filosofia, ainda sem montador pronto.
 
 ## Humanoides (classes, NPCs, inimigos)
 
@@ -33,6 +34,19 @@ Kit: `pxkit/rig.py` (humanoide por peças). Criaturas de quatro patas e voadores
   num múltiplo do salto. **Voador** quebra a regra dos pés: a arte fica `hover` linhas acima do chão e a sombra no chão vende
   o voo; o validador precisa saber do `hover` em vez de ganhar uma exceção.
 - Sombra de contato em poça parece disco flutuando: o que vira mancha perde a sombra ao morrer.
+
+### Vista lateral: `pxkit/creature.py` (exemplo: `examples/dog_anims.py`)
+
+- Peças `.px` de corpo (duas silhuetas: esticado e arqueado), cabeça (boca fechada/aberta), orelha e cauda; as 4 patas são
+  linhas de Bresenham da junta até o alvo da pata, por pose. Perna de perto com 2 px, de longe com 1 px e mais escura.
+- **Avanço preso à pose** (`QPose.adv`): o jogo move a criatura exatamente `adv` px quando a pose começa. Pata no chão
+  recua `adv` px na célula até a pose seguinte. `foot_slip()` mede; o validador reprova acima de 1 px e avisa com 1 px.
+- **Galope** (6 poses de 80 ms, 7 px por pose): pousam as da frente, peso na frente, pousam as de trás, empurrão, voo
+  esticado, voo recolhido.
+- **Bote**: agacha parado, salta de boca aberta, fecha a boca no ar (hit-stop), pousa na primeira pose do galope.
+- A folha é ancorada na pata mais baixa; a altura no ar vai no JSON (`lift`) e a sombra fica no chão. O JSON também traz
+  a posição da boca (objeto carregado é um sprite à parte) e os quadros de contato (poeira e som de passo).
+- Montado olhando para a direita; a esquerda é o espelho exato (a luz troca de lado junto).
 
 ## Morte e restos
 
