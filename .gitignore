@@ -7,5 +7,9 @@ kit/godot/data/
 kit/godot/art_manifest.json
 kit/godot/palette.gpl
 kit/godot/shots/
+kit/godot_creator/.godot/
+kit/godot_creator/assets/
+kit/godot_creator/data/
+kit/godot_creator/art_manifest.json
 
 session.md

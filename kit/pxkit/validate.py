@@ -20,7 +20,8 @@ def _cells(img: Image.Image, cw: int, ch: int):
             yield i, j, img.crop((i * cw, j * ch, i * cw + cw, j * ch + ch))
 
 
-def check_image(rel: str, img: Image.Image, cell, pal_rgb, kind: str, rep: dict):
+def check_image(rel: str, img: Image.Image, cell, pal_rgb, kind: str, rep: dict, feet: int = 14):
+    """feet: the row every frame of a "char" sheet must end on (manifest "feet"; 14 is the 16 px cell)."""
     err, warn = rep["errors"], rep["warnings"]
     if img.mode != "RGBA":
         err.append(f"{rel}: mode {img.mode}, expected RGBA")
@@ -42,7 +43,8 @@ def check_image(rel: str, img: Image.Image, cell, pal_rgb, kind: str, rep: dict)
     for i, j, cell_img in _cells(img, cw, ch):
         opaque = [(x, y) for y in range(ch) for x in range(cw) if cell_img.getpixel((x, y))[3]]
         if not opaque:
-            if kind not in ("vfx", "tileset"):      # a corner set has an empty piece (mask 0) on purpose
+            # a corner set has an empty piece (mask 0) on purpose; a character layer draws nothing in some directions
+            if kind not in ("vfx", "tileset", "layer"):
                 err.append(f"{rel}: frame ({i},{j}) is empty")
             continue
         n = len({cell_img.getpixel(p)[:3] for p in opaque})
@@ -57,8 +59,8 @@ def check_image(rel: str, img: Image.Image, cell, pal_rgb, kind: str, rep: dict)
             err.append(f"{rel}: frame ({i},{j}) base ends on row {max(y for _, y in opaque)}, expected {ch - 2}")
         if kind == "char":
             bottom = max(y for _, y in opaque)
-            if bottom != 14:
-                err.append(f"{rel}: frame ({i},{j}) feet end on row {bottom}, expected 14")
+            if bottom != feet:
+                err.append(f"{rel}: frame ({i},{j}) feet end on row {bottom}, expected {feet}")
 
 
 def _looks_upscaled(cell_img: Image.Image) -> bool:
@@ -203,7 +205,7 @@ def validate_all(out_dir: Path, data_dir: Path, palette_path: Path | None = None
         if not f.exists():
             rep["errors"].append(f"{rel}: listed in the manifest but missing")
             continue
-        check_image(rel, Image.open(f), tuple(meta["cell"]), rgb, meta["kind"], rep)
+        check_image(rel, Image.open(f), tuple(meta["cell"]), rgb, meta["kind"], rep, meta.get("feet", 14))
         rep["checked"] += 1
     char_json = None
     cj = assets / "char" / "hero.json"
