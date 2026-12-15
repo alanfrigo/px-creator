@@ -22,7 +22,7 @@ anel de choque, faíscas e cavacos. Gerado por `kit/examples/demo_combat.py`; o 
 | `kit/` | implementação de referência em Python + Pillow, independente de motor |
 | `exemplos/` | o resultado esperado, para comparar com o que você gerar |
 
-O kit traz: personagem montado por peças com poses relativas à direção (leste = espelho exato de oeste), fases de ataque
+O kit traz um herói e três inimigos de exemplo (esqueleto, goblin, cavaleiro, com silhueta e cor próprias, telegraph e restos), 6 armas em 8 orientações (espada, machado, maça, lança, adaga, cajado), 38 receitas de efeito e 17 presets de partícula. Além disso: personagem montado por peças com poses relativas à direção (leste = espelho exato de oeste), fases de ataque
 com pesos, armas em 8 orientações, partículas orientadas por dados, receitas evento → camadas (partículas, sprite, luz,
 tremor, flash, som), hit-stop por ator, matriz de materiais, validador e GIFs de demonstração.
 
@@ -109,7 +109,7 @@ kit/
   art/                    parts/*.px  props/*.px
   examples/               build_all.py  demo_combat.py  peek.py  peek_sheet.py  hero_anims.py
   tests/                  test_validator.py (planta 18 defeitos e exige que todos sejam pegos)
-exemplos/                 resultado esperado
+exemplos/                 resultado esperado (combate, elenco de personagens)
 ```
 
 ## O que é e o que não é
@@ -123,3 +123,4 @@ exemplos/                 resultado esperado
   nas referências, sem código.
 - Testado no Windows com Python 3.12 e Pillow 13. Em outros sistemas deve funcionar (só usa `pathlib` e Pillow), mas a
   primeira execução é o teste.
+

@@ -1,0 +1,31 @@
+# Helm with a visor slit and a one-pixel plume.
+size: 8x7
+legend:
+  K = ink
+  S = steel1
+  s = steel2
+  p = blood2
+frame: s
+..KppK..
+.KSSSSK.
+KSSSSssK
+KsKKKKsK
+KSSSSssK
+.KSSssK.
+..KKKK..
+frame: n
+..KppK..
+.KSSSSK.
+KSSSSssK
+KSSssssK
+KSSSSssK
+.KSSssK.
+..KKKK..
+frame: w
+..KppK..
+.KSSSSK.
+KSSSSssK
+KKKKSssK
+KSSSSssK
+.KSSssK.
+..KKKK..

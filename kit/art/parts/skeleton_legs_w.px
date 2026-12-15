@@ -1,0 +1,17 @@
+size: 8x3
+legend:
+  K = ink
+  B = bone1
+  b = bone2
+frame: idle
+...KBK..
+...KbK..
+..KBBK..
+frame: stepL
+...KBK..
+..KBKKbK
+.KBBKKBK
+frame: stepR
+...KBK..
+..KbKKBK
+.KBKKBBK

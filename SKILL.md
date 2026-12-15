@@ -66,7 +66,7 @@ o executável costuma ser `python3` (use `python3 -I ...` se `python` não exist
 | `python -I examples/peek_sheet.py slash_sword out/s.png 4` | olhar uma folha de VFX/arma ampliada sobre xadrez |
 | `python -I tests/test_validator.py` | planta 18 defeitos e exige que todos sejam pegos (`DEFECTS CAUGHT 18/18`) |
 
-Mapa do kit: `pxkit/px.py` (matriz de texto), `draw.py` (primitivas), `rig.py` (personagem por peças e fases),
+Elenco de exemplo (kit/art/parts/*.px, FOES em xamples/hero_anims.py): herói, esqueleto, goblin e cavaleiro. Para um inimigo\nnovo, copie as 4 peças de um deles, troque cores e silhueta e registre um item em FOES; o ataque strike já traz o telegraph.\n\nMapa do kit: `pxkit/px.py` (matriz de texto), `draw.py` (primitivas), `rig.py` (personagem por peças e fases),
 `weapons.py` (8 orientações), `runtime.py` (escolha de quadro por fase/peso), `particles.py` (partículas),
 `vfxart.py` (sprites de efeito), `fx.py` (evento → camadas), `feel.py` (tremor, recuo, flash, hit-stop),
 `validate.py`, `preview.py` (folhas de contato e GIF). Dados em `kit/data/`, peças em `kit/art/`.
@@ -91,3 +91,4 @@ voadores e chefes grandes não têm exemplo pronto; a técnica está descrita na
 
 Só se o pedido não der conceito algum ou se a mudança alterar mecânica/tempo de combate (a skill mexe em
 apresentação). Em dúvida visual, produza uma opção boa e mostre; o ajuste vem do GIF.
+

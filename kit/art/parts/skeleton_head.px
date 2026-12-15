@@ -1,0 +1,30 @@
+# Skull, 8x7. Hollow sockets read at 16x16 only if they are 1x2 and the jaw has gaps.
+size: 8x7
+legend:
+  K = ink
+  B = bone1
+  b = bone2
+frame: s
+..KKKK..
+.KBBBBK.
+KBBBBBBK
+KBKBBKBK
+KBKBBKBK
+.KbKKbK.
+..KKKK..
+frame: n
+..KKKK..
+.KBBBBK.
+KBBBBBBK
+KBBbbBBK
+KBBBBBBK
+.KBBBBK.
+..KKKK..
+frame: w
+..KKKK..
+.KBBBBK.
+KBBBBBBK
+KBKBBBBK
+KBKBBBbK
+.KbKbBK.
+..KKKK..
