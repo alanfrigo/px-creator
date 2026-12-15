@@ -1,0 +1,32 @@
+# Head, 8x7, three views. West is drawn; east is its exact mirror at build time.
+size: 8x7
+legend:
+  K = ink
+  H = earth3
+  h = earth2
+  S = skin1
+  s = skin1
+frame: s
+..KKKK..
+.KHhhHK.
+KHhHHhHK
+KHSSSSHK
+KSKSSKSK
+.KssssK.
+..KKKK..
+frame: n
+..KKKK..
+.KHhhHK.
+KHhHHhHK
+KHHhhHHK
+KHHHHHHK
+.KHHHHK.
+..KKKK..
+frame: w
+..KKKK..
+.KHhhHK.
+KHhHHHHK
+KSKSHHHK
+KSSSSHHK
+.KsssHK.
+..KKKK..

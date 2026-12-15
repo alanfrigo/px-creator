@@ -1,0 +1,24 @@
+# Torso, 8x4: tunic with a belt on the last row.
+size: 8x4
+legend:
+  K = ink
+  T = leaf2
+  t = leaf1
+  d = leaf3
+  B = earth3
+  b = earth2
+frame: s
+KtTTTTdK
+KTTTTTdK
+KTTTTTdK
+KBBbBBBK
+frame: n
+KtTTTTdK
+KTTTTTdK
+KTTTTTdK
+KBBBBBBK
+frame: w
+.KtTTdK.
+.KTTTdK.
+.KTTTdK.
+.KBBBBK.

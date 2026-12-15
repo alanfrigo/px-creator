@@ -1,0 +1,19 @@
+# Legs seen from the front or the back, 8x3. Last row is the boots (they land on row 14).
+size: 8x3
+legend:
+  K = ink
+  P = stone4
+  d = ink
+  O = earth3
+frame: idle
+KPPKKPPK
+KPdKKdPK
+KOOKKOOK
+frame: stepL
+KPPKKPPK
+KOOKKdPK
+....KOOK
+frame: stepR
+KPPKKPPK
+KPdKKOOK
+KOOK....

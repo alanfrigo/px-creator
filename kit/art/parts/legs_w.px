@@ -1,0 +1,19 @@
+# Legs seen from the side (facing west), 8x3.
+size: 8x3
+legend:
+  K = ink
+  P = stone4
+  d = ink
+  O = earth3
+frame: idle
+..KPPK..
+..KPdK..
+.KOOOK..
+frame: stepL
+..KPPK..
+.KPK.KdK
+KOOK.KOK
+frame: stepR
+..KPPK..
+.KdK.KPK
+KOK.KOOK

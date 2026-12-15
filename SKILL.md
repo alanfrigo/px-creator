@@ -1,0 +1,92 @@
+---
+name: pixel-anim-vfx-kit
+description: Método e kit de código (Python + Pillow, independente de motor) para criar animação, VFX e game feel em pixel art nativo (ex.: 16x16) para jogos 2D, sem nunca ampliar, girar em ângulo livre, suavizar nem usar alfa parcial. Inclui personagem montado por peças com poses relativas à direção, fases antecipação/impacto/recuperação, armas em 8 orientações, partículas de pixel orientadas por dados, receitas evento→camadas (partículas, sprite, luz, tremor, flash, som), hit-stop, matriz de materiais, validador automático com teste de defeitos plantados, e gravação de GIFs/folhas de contato. Use sempre que o usuário pedir animação em pixel art, efeitos visuais (VFX), partículas, juice/game feel, impacto de golpes, um golpe/arma/efeito/material novo, ou um personagem/inimigo/criatura animado num jogo 2D de pixel art (Godot, Unity, GameMaker ou outro), mesmo sem citar a palavra "skill". Não use para modelos 3D, nem para ilustração estática livre, nem para números de balanceamento.
+---
+
+# Animação, VFX e game feel em pixel nativo (kit de referência)
+
+Pedido do usuário: $ARGUMENTS
+
+Esta skill traz **o método** (`references/`) e **uma implementação de referência que roda** (`kit/`). O kit é
+genérico: paleta, peças de arte, armas e receitas de exemplo são só ponto de partida. Para um jogo novo, copie
+`kit/` para o projeto e troque a paleta e as peças pelas do seu jogo; o código, o validador e as regras ficam.
+
+## Premissa
+
+A arte estática é simples de propósito. A riqueza vem de **movimento, timing, partículas, luz, som e reação do
+mundo**, todos na mesma densidade de pixel. Dez ações satisfatórias valem mais que cem medianas: antes de ampliar
+conteúdo, polir um punhado de ações até o fim. Falta de "peso" nunca se resolve desenhando mais pixels.
+
+## Regras inegociáveis
+
+1. **1 pixel = 1 decisão.** Nada de ampliar, reduzir, girar em ângulo livre, antialias, gradiente suave, subpixel,
+   filtro bilinear ou mistura de densidades. Tudo nasce de matriz de texto, `putpixel`, Bresenham ou teste de
+   pertinência a uma forma. Espelhar exatamente e girar de 90° em 90° são permitidos.
+2. **Posição, tremor e câmera em pixel inteiro**; filtro *nearest*; escala de tela só inteira (2×/3×/4×).
+3. **Quadros desenhados, não deformados.** O procedural só soma deslocamentos inteiros, troca cor por nome e emite
+   partículas. "Esmaecer" é **xadrez** que fica mais ralo, nunca alfa.
+4. **Mecânica e apresentação separadas.** O núcleo decide dano, tempos e hit-stop e emite **eventos**; os efeitos só
+   leem eventos e nunca decidem dano. Som, faísca, tremor e flash saem no mesmo passo do impacto.
+5. **Orientado por dados.** Tempos de arma, receitas de efeito e presets de partícula são JSON. Mudar a sensação é
+   editar número, não código.
+6. **Nada aparece ou some sem feedback**: coletar, abrir, colocar/quebrar, morrer, dano, level-up têm antecipação,
+   impacto, reação e recuperação.
+7. **Paleta fechada** em rampas (claro→escuro); 4–8 cores por quadro (erro acima de 10); luz de cima/esquerda;
+   contorno escuro em atores e props. Cor fora da paleta só nasce na iluminação em tempo de execução, documentada.
+8. **Orçamento explícito** (partículas, sprites de efeito, luzes, vozes de áudio) e reaproveitamento de objetos.
+9. **Acessibilidade e predefinições** (Subtle/Balanced/Cinematic, reduzir flashes/tremor/movimento) mudam só
+   intensidade de apresentação, nunca dano, velocidade ou tempo de combate.
+10. **O que não foi visto em movimento não está validado.** Captura estática esconde metade dos defeitos.
+
+## Fluxo
+
+1. **Entender o pedido e escolher a receita** em `references/receitas.md` (golpe novo, efeito, preset de partícula,
+   material, personagem, objeto com sombra, demo/GIF). Se o pedido mexer em mecânica, defina os números primeiro
+   (`kit/data/weapons.json`) e só depois a apresentação.
+2. **Arte**: `references/arte-nativa.md` (formato `.px`, paleta, geração por código, derivação de quadros).
+3. **Animação**: `references/animacao.md` (peças + poses relativas à direção, fases com pesos, armas em 8
+   orientações, ciclos, esquiva, reações, morte). Humanoides e criaturas de quatro patas:
+   `references/personagens-e-criaturas.md`.
+4. **VFX**: `references/vfx.md` (evento → receita → camadas; partículas; sprites por código; raio; matriz de materiais).
+5. **Sensação**: `references/game-feel.md` (tempos por arma, hit-stop, receita por ação, mundo vivo, predefinições).
+6. **Integração no motor**: `references/integracao-motor.md` (resolução baixa + escala inteira, câmera, sombra de
+   contato, luz, shaders, orçamentos, resposta ao controle).
+7. **Verificação**: `references/verificacao.md` e `references/licoes.md` (erros que já custaram tempo).
+
+## Usar o kit
+
+Requer Python 3.10+ e `pip install pillow`. Rode a partir de `kit/` com `python -I` (isola o import):
+
+| Comando | O que faz |
+|---|---|
+| `python -I examples/build_all.py` | gera personagem, armas e VFX em `out/assets`, escreve o manifesto e **valida** |
+| `python -I examples/demo_combat.py` | cena completa (golpe leve e pesado num alvo) → `out/combat_polished.gif` e `out/combat_basic_vs_polished.gif` |
+| `python -I examples/peek.py slash sword out/slash.png 8` | folha de contato de uma animação, 4 direções, arma incluída |
+| `python -I examples/peek_sheet.py slash_sword out/s.png 4` | olhar uma folha de VFX/arma ampliada sobre xadrez |
+| `python -I tests/test_validator.py` | planta 18 defeitos e exige que todos sejam pegos (`DEFECTS CAUGHT 18/18`) |
+
+Mapa do kit: `pxkit/px.py` (matriz de texto), `draw.py` (primitivas), `rig.py` (personagem por peças e fases),
+`weapons.py` (8 orientações), `runtime.py` (escolha de quadro por fase/peso), `particles.py` (partículas),
+`vfxart.py` (sprites de efeito), `fx.py` (evento → camadas), `feel.py` (tremor, recuo, flash, hit-stop),
+`validate.py`, `preview.py` (folhas de contato e GIF). Dados em `kit/data/`, peças em `kit/art/`.
+
+## Entrega mínima
+
+- Fonte editável (`.px`, script gerador, JSON), nunca só o PNG. PNG é saída; o validador recusa PNG sem entrada no manifesto.
+- Validador verde (cor, alfa binário, grade, pés na linha certa, orçamento de cor) e, se o validador mudou,
+  teste de defeitos plantados.
+- Captura nativa **e** ampliada, e **um GIF/vídeo curto** de cada ação nova, olhado de fato (1º, meio e último quadro).
+- Número de desempenho se o orçamento de partículas/luz mudou.
+- Relato honesto: o que não foi ouvido, jogado ou medido em hardware fraco. Os números de timing deste kit são
+  **pontos de partida**; só o teste de jogo os confirma.
+
+## Limites conhecidos do kit
+
+O kit offline **não desenha luz** (camada `l`) nem flash de tela (camada `f`): ele os registra em `fx.log` com os
+valores que o motor deve aplicar. Personagem com 8 direções (diagonais desenhadas), criaturas de quatro patas,
+voadores e chefes grandes não têm exemplo pronto; a técnica está descrita nas referências.
+
+## Quando perguntar
+
+Só se o pedido não der conceito algum ou se a mudança alterar mecânica/tempo de combate (a skill mexe em
+apresentação). Em dúvida visual, produza uma opção boa e mostre; o ajuste vem do GIF.

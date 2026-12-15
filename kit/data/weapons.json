@@ -1,0 +1,11 @@
+{
+  "_note": "Single source for combat timing. The animation reads these numbers; the animation never decides them. Values are STARTING POINTS to be playtested.",
+  "weapons": [
+    {"id": "sword", "kind": "melee", "windup": 0.10, "active": 0.06, "recovery": 0.24,
+     "damage": 10, "hitstop": 0.055, "power": 0.45, "range": 22, "arc": 100,
+     "anim": "slash", "sprite": "sword", "trail": "slash_sword", "carry": 1},
+    {"id": "axe", "kind": "melee", "windup": 0.34, "active": 0.08, "recovery": 0.44,
+     "damage": 22, "hitstop": 0.125, "power": 0.95, "range": 24, "arc": 140,
+     "anim": "heavy", "sprite": "axe", "trail": "slash_axe", "carry": 1}
+  ]
+}

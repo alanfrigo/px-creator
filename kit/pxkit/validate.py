@@ -1,0 +1,179 @@
+"""Automatic validation. A generator without a validator produces silent garbage, and a validator that was never
+tested against a planted defect proves nothing (see tests/test_validator.py)."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from PIL import Image
+
+from .palette import load_palette, palette_rgb_set
+
+LAYER_KEYS = {"p", "s", "l", "k", "f", "snd"}
+DIRS = {"hit", "face", "back", "up", "none"}
+COLOR_WARN, COLOR_ERR = 8, 10     # colours per frame: aim for 4-8
+
+
+def _cells(img: Image.Image, cw: int, ch: int):
+    for j in range(img.height // ch):
+        for i in range(img.width // cw):
+            yield i, j, img.crop((i * cw, j * ch, i * cw + cw, j * ch + ch))
+
+
+def check_image(rel: str, img: Image.Image, cell, pal_rgb, kind: str, rep: dict):
+    err, warn = rep["errors"], rep["warnings"]
+    if img.mode != "RGBA":
+        err.append(f"{rel}: mode {img.mode}, expected RGBA")
+        return
+    cw, ch = cell
+    if img.width % cw or img.height % ch:
+        err.append(f"{rel}: size {img.size} is not a whole number of {cw}x{ch} cells")
+        return
+    px = img.load()
+    for y in range(img.height):
+        for x in range(img.width):
+            r, g, b, a = px[x, y]
+            if a not in (0, 255):
+                err.append(f"{rel}: partial alpha {a} at ({x},{y}) (anti-aliasing / blending is forbidden)")
+                return
+            if a and (r, g, b) not in pal_rgb:
+                err.append(f"{rel}: colour {(r, g, b)} at ({x},{y}) is not in the palette")
+                return
+    for i, j, cell_img in _cells(img, cw, ch):
+        opaque = [(x, y) for y in range(ch) for x in range(cw) if cell_img.getpixel((x, y))[3]]
+        if not opaque:
+            if kind != "vfx":
+                err.append(f"{rel}: frame ({i},{j}) is empty")
+            continue
+        n = len({cell_img.getpixel(p)[:3] for p in opaque})
+        if n > COLOR_ERR:
+            err.append(f"{rel}: frame ({i},{j}) uses {n} colours (limit {COLOR_ERR})")
+        elif n > COLOR_WARN:
+            warn.append(f"{rel}: frame ({i},{j}) uses {n} colours (aim for 4-{COLOR_WARN})")
+        if len(opaque) >= 24 and cw >= 8 and _looks_upscaled(cell_img):
+            err.append(f"{rel}: frame ({i},{j}) looks magnified (every aligned 2x2 block is uniform)")
+        if kind == "char":
+            bottom = max(y for _, y in opaque)
+            if bottom != 14:
+                err.append(f"{rel}: frame ({i},{j}) feet end on row {bottom}, expected 14")
+
+
+def _looks_upscaled(cell_img: Image.Image) -> bool:
+    w, h = cell_img.size
+    for y in range(0, h - 1, 2):
+        for x in range(0, w - 1, 2):
+            block = {cell_img.getpixel((x + dx, y + dy)) for dx in (0, 1) for dy in (0, 1)}
+            if len(block) > 1:
+                return False
+    return True
+
+
+def check_capture(path: Path, scale: int) -> list[str]:
+    """A screenshot of the running game: every native pixel must be a uniform scale x scale block
+    (a bilinear filter or a fractional scale breaks this)."""
+    img = Image.open(path).convert("RGB")
+    bad = []
+    for y in range(0, img.height - scale + 1, scale):
+        for x in range(0, img.width - scale + 1, scale):
+            first = img.getpixel((x, y))
+            for dy in range(scale):
+                for dx in range(scale):
+                    if img.getpixel((x + dx, y + dy)) != first:
+                        bad.append(f"{path.name}: block at ({x},{y}) is not uniform")
+                        return bad
+    return bad
+
+
+def check_data(data_dir: Path, manifest: dict, assets_char_json: dict | None, pal: dict, rep: dict):
+    err, warn = rep["errors"], rep["warnings"]
+    vfx = json.loads((data_dir / "vfx.json").read_text(encoding="utf-8"))
+    sheets = {v["name"] for v in manifest["sheets"].values() if v.get("kind") == "vfx"}
+    for pname, p in vfx["particles"].items():
+        if not 1 <= len(p["colors"]) <= 4:
+            err.append(f"vfx particle '{pname}': {len(p['colors'])} colours (1-4 allowed)")
+        for c in p["colors"]:
+            if c not in pal:
+                err.append(f"vfx particle '{pname}': colour '{c}' is not in the palette")
+        if p.get("count_min", 0) > p.get("count_max", 0) or p.get("life_min", 0) > p.get("life_max", 0) or p.get("speed_min", 0) > p.get("speed_max", 0):
+            err.append(f"vfx particle '{pname}': a min is greater than its max")
+        if p.get("shape", "cone") not in {"point", "cone", "ring", "area", "line"}:
+            err.append(f"vfx particle '{pname}': unknown shape")
+    for key, layers in vfx["effects"].items():
+        for i, L in enumerate(layers):
+            where = f"vfx effect '{key}' layer {i}"
+            if not (set(L) & LAYER_KEYS):
+                err.append(f"{where}: no known layer type")
+            if "p" in L and L["p"] not in vfx["particles"]:
+                err.append(f"{where}: particle preset '{L['p']}' does not exist (it would silently do nothing)")
+            if "s" in L and L["s"] not in sheets:
+                err.append(f"{where}: sprite sheet '{L['s']}' is not in the manifest")
+            if L.get("dir", "hit") not in DIRS and "p" in L:
+                err.append(f"{where}: unknown dir '{L.get('dir')}'")
+            if "f" in L and L.get("a", 0) > 0.3:
+                err.append(f"{where}: screen flash alpha {L['a']} > 0.3")
+            if L.get("delay", 0) < 0:
+                err.append(f"{where}: negative delay")
+    weapons = json.loads((data_dir / "weapons.json").read_text(encoding="utf-8"))["weapons"]
+    seen = set()
+    for w in weapons:
+        wid = w["id"]
+        if wid in seen:
+            err.append(f"weapon '{wid}': duplicate id")
+        seen.add(wid)
+        for k in ("windup", "active", "recovery"):
+            if not w.get(k, 0) > 0:
+                err.append(f"weapon '{wid}': {k} must be > 0")
+        if w.get("windup", 1) < 0.05:
+            warn.append(f"weapon '{wid}': windup < 0.05 s leaves fewer than 3 frames at 60 fps, the anticipation will not read")
+        if w.get("trail") and w["trail"] not in sheets:
+            err.append(f"weapon '{wid}': trail sheet '{w['trail']}' is not in the manifest")
+        if assets_char_json is not None:
+            a = assets_char_json["anims"].get(w["anim"])
+            if a is None:
+                err.append(f"weapon '{wid}': animation '{w['anim']}' does not exist")
+            elif not a.get("phases") or any(not a["phases"].get(ph) for ph in ("windup", "active", "recover")):
+                err.append(f"weapon '{wid}': animation '{w['anim']}' lacks a windup/active/recover phase")
+            elif len(a["phases"]["active"]) != 1:
+                warn.append(f"weapon '{wid}': animation '{w['anim']}' should have exactly ONE active frame (the impact)")
+        for k in (f"swing.{wid}", f"impact.weapon.{wid}"):
+            if k not in vfx["effects"]:
+                warn.append(f"weapon '{wid}': no effect '{k}'")
+
+
+def validate_all(out_dir: Path, data_dir: Path, palette_path: Path | None = None) -> dict:
+    rep = {"errors": [], "warnings": [], "checked": 0}
+    out_dir, data_dir = Path(out_dir), Path(data_dir)
+    pal = load_palette(palette_path or data_dir / "palette.json")
+    rgb = palette_rgb_set(pal)
+    if len(set(pal.values())) != len(pal):
+        rep["errors"].append("palette: duplicate colours")
+    manifest = json.loads((out_dir / "art_manifest.json").read_text(encoding="utf-8"))
+    assets = out_dir / "assets"
+    listed = set(manifest["sheets"])
+    on_disk = {p.relative_to(assets).as_posix() for p in assets.rglob("*") if p.is_file()}
+    for orphan in sorted(on_disk - listed):
+        rep["errors"].append(f"{orphan}: file has no entry in art_manifest.json (art that did not come from a source)")
+    for rel, meta in manifest["sheets"].items():
+        if meta["kind"] == "data":
+            continue
+        f = assets / rel
+        if not f.exists():
+            rep["errors"].append(f"{rel}: listed in the manifest but missing")
+            continue
+        check_image(rel, Image.open(f), tuple(meta["cell"]), rgb, meta["kind"], rep)
+        rep["checked"] += 1
+    char_json = None
+    cj = assets / "char" / "hero.json"
+    if cj.exists():
+        char_json = json.loads(cj.read_text(encoding="utf-8"))
+    check_data(data_dir, manifest, char_json, pal, rep)
+    return rep
+
+
+def print_report(rep: dict):
+    for w in rep["warnings"]:
+        print("WARN ", w)
+    for e in rep["errors"]:
+        print("ERROR", e)
+    print(f"{rep['checked']} images checked, {len(rep['errors'])} errors, {len(rep['warnings'])} warnings")
+    print("VALIDATION " + ("FAILED" if rep["errors"] else "OK"))
