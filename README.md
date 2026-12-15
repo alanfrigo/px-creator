@@ -99,8 +99,16 @@ pasta `pixel-anim-vfx-kit/` com o `SKILL.md` na raiz dela.
 cd ~/.claude/skills/pixel-anim-vfx-kit/kit      # ou onde você clonou
 pip3 install pillow
 python3 -I examples/build_all.py        # deve terminar em: VALIDATION OK
-python3 -I tests/test_validator.py      # deve terminar em: DEFECTS CAUGHT 29/29
+python3 -I tests/test_validator.py      # deve terminar em: DEFECTS CAUGHT 31/31
+python3 -I tests/test_iso.py            # deve terminar em: ISO OK
+python3 -I tests/test_fast_paths.py # deve terminar em: FAST PATHS OK
+python3 -I tests/test_iso_terrain.py # deve terminar em: TERRAIN OK
+python3 -I tests/test_iso_rides.py # deve terminar em: RIDES OK
+python3 -I tests/test_iso_scenery.py # deve terminar em: SCENERY OK
+python3 -I tests/test_iso_parking.py # deve terminar em: PARKING OK
 python3 -I examples/demo_combat.py      # gera out/combat_basic_vs_polished.gif
+python3 -I examples/iso_park.py         # gera out/iso_park.png, .gif e iso_park_cam0..3.png (estilo Roller Coaster Tycoon)
+python3 -I examples/gallery.py          # gera out/gallery.html: todos os exemplos numa página só
 ```
 
 Os arquivos gerados vão para `kit/out/` (ignorado pelo git). Compare o GIF gerado com o de `exemplos/`. Se o
@@ -141,11 +149,15 @@ references/               o método (leia a partir de receitas.md se tiver press
 kit/
   pxkit/                  px.py  draw.py  rig.py  creature.py  weapons.py  runtime.py
                           particles.py  vfxart.py  fx.py  feel.py  world.py  validate.py  compose.py  preview.py
+                          iso.py (isométrico 2:1 estilo RCT: tiles, objetos em 4 vistas)
   data/                   palette.json  weapons.json  vfx.json  enemies.json  props.json
   art/                    parts/*.px  props/*.px  creature/*.px  pool/*.px
   examples/               build_all.py  demo_combat.py  peek.py  peek_sheet.py  hero_anims.py  world_preview.py
                           shots_to_gif.py  composition_check.py  dog_anims.py  pool_art.py  scene_pool.py
-  tests/                  test_validator.py (planta 29 defeitos e exige que todos sejam pegos)
+                          iso_park.py  gallery.py  iso_terrain.py  iso_rides.py  iso_scenery.py  iso_parking.py
+  tests/                  test_validator.py (planta 31 defeitos e exige que todos sejam pegos)
+                          test_iso.py  test_fast_paths.py  test_iso_terrain.py  test_iso_rides.py
+                          test_iso_scenery.py  test_iso_parking.py
   godot/                  projeto-modelo Godot 4 (arena jogável); scripts/ é a porta do pxkit para o motor
 exemplos/                 resultado esperado (combate, elenco de personagens, composição da tela, cena de piscina)
 ```

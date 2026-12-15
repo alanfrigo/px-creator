@@ -20,11 +20,9 @@ def put(img: Image.Image, x: int, y: int, color) -> None:
 
 def stamp(img: Image.Image, part: Image.Image, x: int, y: int) -> None:
     """Copy opaque pixels of `part` at an integer offset. No blending."""
-    for py in range(part.height):
-        for px in range(part.width):
-            c = part.getpixel((px, py))
-            if c[3]:
-                put(img, x + px, y + py, c)
+    if part.mode != "RGBA":
+        part = part.convert("RGBA")
+    img.paste(part, (x, y), part)
 
 
 def line_points(x0: int, y0: int, x1: int, y1: int):
@@ -51,22 +49,24 @@ def checker(x: int, y: int, phase: int = 0) -> bool:
 
 
 def disc(img: Image.Image, cx: float, cy: float, r: float, color, ry_scale: float = 1.0) -> None:
+    px = img.load()
     for y in range(img.height):
         for x in range(img.width):
             dx, dy = x + 0.5 - cx, (y + 0.5 - cy) / ry_scale
             if dx * dx + dy * dy <= r * r:
-                img.putpixel((x, y), color)
+                px[x, y] = color
 
 
 def ring(img: Image.Image, cx: float, cy: float, r: float, thick: float, color,
          ry_scale: float = 1.0, dither: bool = False, phase: int = 0) -> None:
     """A ring is a distance test. `ry_scale` < 1 squashes it to the ground plane; `dither` thins it with a checkerboard."""
+    px = img.load()
     for y in range(img.height):
         for x in range(img.width):
             dx, dy = x + 0.5 - cx, (y + 0.5 - cy) / ry_scale
             d = math.hypot(dx, dy)
             if abs(d - r) <= thick / 2 and (not dither or checker(x, y, phase)):
-                img.putpixel((x, y), color)
+                px[x, y] = color
 
 
 def fill_rect(img: Image.Image, x: int, y: int, w: int, h: int, color) -> None:
@@ -92,11 +92,12 @@ def remap_colors(img: Image.Image, mapping: dict, palette: dict | None = None) -
     pal = palette or PALETTE
     table = {pal[a]: pal[b] for a, b in mapping.items()}
     out = img.copy()
+    px, out_px = img.load(), out.load()
     for y in range(img.height):
         for x in range(img.width):
-            r, g, b, a = img.getpixel((x, y))
+            r, g, b, a = px[x, y]
             if a and (r, g, b) in table:
-                out.putpixel((x, y), table[(r, g, b)] + (a,))
+                out_px[x, y] = table[(r, g, b)] + (a,)
     return out
 
 

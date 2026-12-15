@@ -19,6 +19,8 @@ def slash_frame(cell: int, orient: int, t: float, radius: float, span_deg: float
     Head is bright, the tail thins out (thickness = width * u^0.55), colour comes in bands with a checker seam."""
     pal = pal or PALETTE
     img = blank(cell, cell)
+    px = img.load()
+    colours = {name: rgba(name, pal) for name in bands}
     c = cell / 2
     centre = ORIENT_DEG[orient]
     start = centre - span_deg / 2
@@ -49,7 +51,7 @@ def slash_frame(cell: int, orient: int, t: float, radius: float, span_deg: float
                     idx = 1 + (idx + x + y) % 2 if idx < 3 else idx
                     idx = min(idx, 3)
                 name = bands[idx]
-            img.putpixel((x, y), rgba(name, pal))
+            px[x, y] = colours[name]
     return img
 
 
@@ -101,6 +103,7 @@ def smoke_puff(cell: int = 16, frames: int = 4, pal=None, seed: int = 3) -> Imag
     out = []
     for f in range(frames):
         im = blank(cell, cell)
+        px = im.load()
         r = 2.5 + f * 1.3
         cy = cell / 2 - f * 0.8
         for y in range(cell):
@@ -111,7 +114,7 @@ def smoke_puff(cell: int = 16, frames: int = 4, pal=None, seed: int = 3) -> Imag
                 if d <= r * wob:
                     if f >= frames - 2 and checker(x, y, f):
                         continue
-                    im.putpixel((x, y), cols[0] if dy < -r * 0.3 else cols[1] if d < r * 0.7 else cols[2])
+                    px[x, y] = cols[0] if dy < -r * 0.3 else cols[1] if d < r * 0.7 else cols[2]
         out.append(im)
     return strip(out)
 

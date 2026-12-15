@@ -5,13 +5,14 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageChops
 
 from .palette import load_palette, palette_rgb_set
 
 LAYER_KEYS = {"p", "s", "l", "k", "f", "snd"}
 DIRS = {"hit", "face", "back", "up", "none"}
 COLOR_WARN, COLOR_ERR = 8, 10     # colours per frame: aim for 4-8
+COLOR_LIMITS = {"iso": (24, 32)}
 
 
 def _cells(img: Image.Image, cw: int, ch: int):
@@ -29,46 +30,56 @@ def check_image(rel: str, img: Image.Image, cell, pal_rgb, kind: str, rep: dict)
     if img.width % cw or img.height % ch:
         err.append(f"{rel}: size {img.size} is not a whole number of {cw}x{ch} cells")
         return
-    px = img.load()
-    for y in range(img.height):
-        for x in range(img.width):
-            r, g, b, a = px[x, y]
-            if a not in (0, 255):
-                err.append(f"{rel}: partial alpha {a} at ({x},{y}) (anti-aliasing / blending is forbidden)")
-                return
-            if a and (r, g, b) not in pal_rgb:
-                err.append(f"{rel}: colour {(r, g, b)} at ({x},{y}) is not in the palette")
-                return
+    alpha = img.getchannel("A").histogram()
+    partial = any(alpha[1:255])
+    colors = img.getcolors(img.width * img.height)
+    bad_color = any(a and (r, g, b) not in pal_rgb for _, (r, g, b, a) in colors)
+    if partial or bad_color:
+        px = img.load()
+        for y in range(img.height):
+            for x in range(img.width):
+                r, g, b, a = px[x, y]
+                if a not in (0, 255):
+                    err.append(f"{rel}: partial alpha {a} at ({x},{y}) (anti-aliasing / blending is forbidden)")
+                    return
+                if a and (r, g, b) not in pal_rgb:
+                    err.append(f"{rel}: colour {(r, g, b)} at ({x},{y}) is not in the palette")
+                    return
+    warn_limit, err_limit = COLOR_LIMITS.get(kind, (COLOR_WARN, COLOR_ERR))
     for i, j, cell_img in _cells(img, cw, ch):
-        opaque = [(x, y) for y in range(ch) for x in range(cw) if cell_img.getpixel((x, y))[3]]
+        ch_alpha = cell_img.getchannel("A")
+        opaque = ch_alpha.histogram()[255]
         if not opaque:
             if kind not in ("vfx", "tileset"):      # a corner set has an empty piece (mask 0) on purpose
                 err.append(f"{rel}: frame ({i},{j}) is empty")
             continue
-        n = len({cell_img.getpixel(p)[:3] for p in opaque})
-        if n > COLOR_ERR:
-            err.append(f"{rel}: frame ({i},{j}) uses {n} colours (limit {COLOR_ERR})")
-        elif n > COLOR_WARN:
-            warn.append(f"{rel}: frame ({i},{j}) uses {n} colours (aim for 4-{COLOR_WARN})")
-        if len(opaque) >= 24 and cw >= 8 and _looks_upscaled(cell_img):
+        n = len({(r, g, b) for _, (r, g, b, a) in cell_img.getcolors(cw * ch) if a})
+        if n > err_limit:
+            err.append(f"{rel}: frame ({i},{j}) uses {n} colours (limit {err_limit})")
+        elif n > warn_limit:
+            warn.append(f"{rel}: frame ({i},{j}) uses {n} colours (aim for 4-{warn_limit})")
+        if opaque >= 24 and cw >= 8 and _looks_upscaled(cell_img):
             err.append(f"{rel}: frame ({i},{j}) looks magnified (every aligned 2x2 block is uniform)")
-        if kind == "prop" and max(y for _, y in opaque) != ch - 2:
+        if kind == "prop" and (base := ch_alpha.getbbox()[3] - 1) != ch - 2:
             # every prop stands on the row above its cell's last one, so the engine can place the contact shadow
-            err.append(f"{rel}: frame ({i},{j}) base ends on row {max(y for _, y in opaque)}, expected {ch - 2}")
+            err.append(f"{rel}: frame ({i},{j}) base ends on row {base}, expected {ch - 2}")
         if kind == "char":
-            bottom = max(y for _, y in opaque)
+            bbox = ch_alpha.getbbox()
+            bottom = bbox[3] - 1
             if bottom != 14:
                 err.append(f"{rel}: frame ({i},{j}) feet end on row {bottom}, expected 14")
 
 
 def _looks_upscaled(cell_img: Image.Image) -> bool:
     w, h = cell_img.size
-    for y in range(0, h - 1, 2):
-        for x in range(0, w - 1, 2):
-            block = {cell_img.getpixel((x + dx, y + dy)) for dx in (0, 1) for dy in (0, 1)}
-            if len(block) > 1:
-                return False
-    return True
+    w, h = w // 2 * 2, h // 2 * 2
+    if not w or not h:
+        return True
+    cropped = cell_img.crop((0, 0, w, h))
+    small = cropped.resize((w // 2, h // 2), Image.Resampling.NEAREST)
+    restored = small.resize((w, h), Image.Resampling.NEAREST)
+    diff = ImageChops.difference(cropped, restored)
+    return all(diff.getchannel(channel).getbbox() is None for channel in ("R", "G", "B", "A"))
 
 
 def check_capture(path: Path, scale: int) -> list[str]:
@@ -76,12 +87,19 @@ def check_capture(path: Path, scale: int) -> list[str]:
     (a bilinear filter or a fractional scale breaks this)."""
     img = Image.open(path).convert("RGB")
     bad = []
-    for y in range(0, img.height - scale + 1, scale):
-        for x in range(0, img.width - scale + 1, scale):
-            first = img.getpixel((x, y))
+    w, h = img.width // scale * scale, img.height // scale * scale
+    region = img.crop((0, 0, w, h))
+    small = region.resize((w // scale, h // scale), Image.Resampling.NEAREST)
+    restored = small.resize((w, h), Image.Resampling.NEAREST)
+    if ImageChops.difference(region, restored).getbbox() is None:
+        return bad
+    px = img.load()
+    for y in range(0, h, scale):
+        for x in range(0, w, scale):
+            first = px[x, y]
             for dy in range(scale):
                 for dx in range(scale):
-                    if img.getpixel((x + dx, y + dy)) != first:
+                    if px[x + dx, y + dy] != first:
                         bad.append(f"{path.name}: block at ({x},{y}) is not uniform")
                         return bad
     return bad
@@ -197,13 +215,16 @@ def validate_all(out_dir: Path, data_dir: Path, palette_path: Path | None = None
     for orphan in sorted(on_disk - listed):
         rep["errors"].append(f"{orphan}: file has no entry in art_manifest.json (art that did not come from a source)")
     for rel, meta in manifest["sheets"].items():
+        if meta["kind"] == "iso" and (not isinstance(meta.get("origin"), list) or len(meta["origin"]) != 2 or any(type(v) is not int for v in meta["origin"])):
+            rep["errors"].append(f"{rel}: iso sheet without origin")
         if meta["kind"] == "data":
             continue
         f = assets / rel
         if not f.exists():
             rep["errors"].append(f"{rel}: listed in the manifest but missing")
             continue
-        check_image(rel, Image.open(f), tuple(meta["cell"]), rgb, meta["kind"], rep)
+        with Image.open(f) as img:
+            check_image(rel, img, tuple(meta["cell"]), rgb, meta["kind"], rep)
         rep["checked"] += 1
     char_json = None
     cj = assets / "char" / "hero.json"

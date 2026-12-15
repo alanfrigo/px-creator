@@ -105,14 +105,15 @@ def _draw_arm(img, shoulder, hand, rig: Rig, palette):
         k = MAX_ARM / length
         hx, hy = round(sx + (hx - sx) * k), round(sy + (hy - sy) * k)
     arm, shade = rgba(rig.arm, palette), rgba(rig.arm_shade, palette)
+    glove, glove_hi = rgba(rig.glove, palette), rgba(rig.glove_hi, palette)
     steep = abs(hy - sy) > abs(hx - sx)
     for (x, y) in line_points(sx, sy, hx, hy):
         put(img, x, y, arm)
         put(img, x + (1 if steep else 0), y + (0 if steep else 1), shade)  # one shade pixel beside the line
     for gx in range(2):
         for gy in range(2):
-            put(img, hx + gx - 1, hy + gy - 1, rgba(rig.glove, palette))
-    put(img, hx - 1, hy - 1, rgba(rig.glove_hi, palette))
+            put(img, hx + gx - 1, hy + gy - 1, glove)
+    put(img, hx - 1, hy - 1, glove_hi)
     return hx, hy
 
 

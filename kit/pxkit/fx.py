@@ -112,11 +112,9 @@ class Fx:
 
     @staticmethod
     def _paste_clipped(img, frame, x, y):
-        for yy in range(frame.height):
-            for xx in range(frame.width):
-                c = frame.getpixel((xx, yy))
-                if c[3] and 0 <= x + xx < img.width and 0 <= y + yy < img.height:
-                    img.putpixel((x + xx, y + yy), c)
+        if frame.mode != "RGBA":
+            frame = frame.convert("RGBA")
+        img.paste(frame, (x, y), frame)
 
     def draw_particles(self, img: Image.Image, layer: str, ox: int = 0, oy: int = 0):
         self.particles[layer].draw(img, ox, oy)

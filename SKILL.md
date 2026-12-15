@@ -75,6 +75,8 @@ conteúdo, polir um punhado de ações até o fim. Falta de "peso" nunca se reso
 3. **Animação**: `references/animacao.md` (peças + poses relativas à direção, fases com pesos, armas em 8
    orientações, ciclos, esquiva, reações, morte). Humanoides e criaturas de quatro patas:
    `references/personagens-e-criaturas.md`.
+   Cenário e objetos isométricos (estilo Roller Coaster Tycoon, tiles 64×32, 4 vistas): `references/iso-rct.md`.
+Direção de arte com fontes e escala: `references/rct-style-guide.md`. Pedir um asset novo a outro agente: `references/prompt-assets.md`.
 4. **VFX**: `references/vfx.md` (evento → receita → camadas; partículas; sprites por código; raio; matriz de materiais).
 5. **Sensação**: `references/game-feel.md` (tempos por arma, hit-stop, receita por ação, mundo vivo, predefinições).
 6. **Integração no motor**: `references/integracao-motor.md` (resolução baixa + escala inteira, câmera, sombra de
@@ -95,7 +97,11 @@ o executável costuma ser `python3` (use `python3 -I ...` se `python` não exist
 | `python -I examples/world_preview.py out/world.png` | cena de teste do cenário (chão, terra, lago, parede, objetos) e as folhas dele |
 | `python -I examples/composition_check.py` | tela de teste em camadas + um defeito de composição plantado por regra → `out/composition.png` |
 | `python -I examples/scene_pool.py` | cena aprovada como exemplo (ambiente calmo, cachorro em galope, splash) → `out/scene_pool/` |
-| `python -I tests/test_validator.py` | planta 29 defeitos (arte, dados, movimento, captura e composição) e exige que todos sejam pegos (`DEFECTS CAUGHT 29/29`) |
+| `python -I examples/iso_park.py` | parque isométrico estilo RCT (caminhos com meio-fio, água, terreno e rampa, barracas, banheiro, árvores, bancos, postes, carrossel animado, visitantes andando) → `out/iso_park.png`/`.gif` e `iso_park_cam0..3.png` |
+| `python -I examples/gallery.py` | gera tudo e monta `out/gallery.html` (imagens embutidas): parque, 4 câmeras, cada asset em todas as vistas, combate/VFX, paleta |
+| `python -I tests/test_validator.py` | planta 31 defeitos (arte, dados, movimento, captura, composição e isométrico) e exige que todos sejam pegos (`DEFECTS CAUGHT 31/31`) |
+| `python -I tests/test_iso.py` | invariantes isométricos: projeção do OpenRCT2, degrau 2:1, tiles sem emenda, 4 vistas, remapeamento |
+| `python -I tests/test_iso_terrain.py` (idem `test_iso_rides.py`, `test_iso_scenery.py`, `test_iso_parking.py`) | um por pacote: paleta/alfa, orçamento de cor, encaixes (terreno, trilhos, ruas), laços de animação, remapeamento |
 
 Elenco de exemplo (`kit/art/parts/*.px`, `FOES` em `examples/hero_anims.py`): herói, esqueleto, goblin e cavaleiro.
 Para um inimigo novo, copie as 4 peças de um deles, troque cores e silhueta e registre um item em `FOES`; o
@@ -109,8 +115,8 @@ Mapa do kit: `pxkit/px.py` (matriz de texto), `draw.py` (primitivas), `rig.py` (
 `weapons.py` (8 orientações), `runtime.py` (escolha de quadro por fase/peso), `particles.py` (partículas),
 `vfxart.py` (sprites de efeito), `fx.py` (evento → camadas), `feel.py` (tremor, recuo, flash, hit-stop),
 `world.py` (cenário: tiles, grade dupla, blob de 47, árvores, pedras, moitas), `validate.py`, `compose.py`
-(composição e legibilidade da tela), `preview.py`
-(folhas de contato e GIF). Dados em `kit/data/`, peças em `kit/art/`.
+(composição e legibilidade da tela), `preview.py` (folhas de contato e GIF), `iso.py` (isométrico 2:1: raio por
+pixel, 4 vistas, esquemas de cor). Dados em `kit/data/`, peças em `kit/art/`.
 
 ## Entrega mínima
 
