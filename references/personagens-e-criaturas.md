@@ -1,6 +1,6 @@
 # Personagens humanoides e criaturas
 
-Kit: `pxkit/rig.py` (humanoide por peças). Criaturas de quatro patas em vista lateral usam `pxkit/creature.py`;
+Kit: `pxkit/rig.py` (humanoide por peças, 16×16); personagem que o jogador monta: `personagem-modular.md`. Criaturas de quatro patas em vista lateral usam `pxkit/creature.py`;
 voadores seguem a mesma filosofia, ainda sem montador pronto.
 
 ## Humanoides (classes, NPCs, inimigos)

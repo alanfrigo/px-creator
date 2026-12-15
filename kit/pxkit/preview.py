@@ -5,7 +5,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from .draw import blank, put
+from .draw import blank, put, stamp
 from .palette import PALETTE
 from .weapons import CELL, GRIP, weapon_sprite
 
@@ -16,10 +16,11 @@ def upscale(img: Image.Image, k: int) -> Image.Image:
 
 def checker_bg(w: int, h: int, a=(54, 54, 70), b=(66, 66, 84)) -> Image.Image:
     img = Image.new("RGBA", (w, h), a + (255,))
+    px = img.load()
     for y in range(h):
         for x in range(w):
             if (x // 2 + y // 2) % 2:
-                img.putpixel((x, y), b + (255,))
+                px[x, y] = b + (255,)
     return img
 
 
@@ -32,11 +33,7 @@ def with_weapon(frame: Image.Image, info: dict, wsheet: Image.Image | None, pad:
     spr = weapon_sprite(wsheet, w["orient"]) if drawn else None
 
     def paste(img, x, y):
-        for yy in range(img.height):
-            for xx in range(img.width):
-                c = img.getpixel((xx, yy))
-                if c[3]:
-                    put(out, x + xx, y + yy, c)
+        stamp(out, img, x, y)
 
     if drawn and not w["front"]:
         paste(spr, ox + w["x"] - GRIP[0], oy + w["y"] - GRIP[1])
@@ -63,15 +60,15 @@ def contact_sheet(character, anim: str, wsheet=None, dirs=None, scale: int = 6, 
 def save_gif(frames: list[Image.Image], path: Path, ms: int = 20, scale: int = 4, loop: int = 0) -> None:
     """GIF with a palette built from every DISTINCT colour of every frame (pixel art has few; a median-cut palette
     would drop the rare ones, e.g. the flame's amber). No dithering, nearest magnification."""
-    big = [upscale(f.convert("RGB"), scale) for f in frames]
+    small = [f.convert("RGB") for f in frames]
     colors = set()
-    for f in frames:
-        colors |= {c for _, c in f.convert("RGB").getcolors(maxcolors=1 << 20)}
+    for f in small:
+        colors |= {c for _, c in f.getcolors(f.width * f.height)}
     colors = sorted(colors)
     if len(colors) > 256:
         raise ValueError(f"{len(colors)} distinct colours: more than a GIF palette can hold exactly")
     pal_img = Image.new("P", (1, 1))
     flat = [v for c in colors for v in c] + [0] * (768 - 3 * len(colors))
     pal_img.putpalette(flat)
-    out = [b.quantize(palette=pal_img, dither=Image.Dither.NONE) for b in big]
+    out = [upscale(f.quantize(palette=pal_img, dither=Image.Dither.NONE), scale) for f in small]
     out[0].save(path, save_all=True, append_images=out[1:], duration=ms, loop=loop, disposal=1, optimize=False)

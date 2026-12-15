@@ -1,9 +1,9 @@
 # pixel-anim-vfx-kit
 
-Skill do Claude Code + kit de código para criar **animação, VFX e game feel em pixel art nativo** (16×16, sem
+Skill do Claude Code + kit de código para criar **animação, VFX e game feel em pixel art nativo** (16×16 e 24×24, sem
 ampliar, sem antialias, sem alfa parcial), com um validador que impede os erros mais comuns.
 
-> **Estado:** o validador (0 erros) e o teste de defeitos (29 de 29: arte, dados, movimento, captura e composição da tela) passam,
+> **Estado:** o validador (0 erros) e o teste de defeitos (32 de 32: arte, dados, movimento, opções de personagem, captura e composição da tela) passam,
 > e o projeto-modelo Godot roda e foi gravado no Godot 4.7.2 no Windows com o jogador automático. **Não verificado:**
 > jogar com teclado e mouse, o macOS, qualquer som (as receitas só têm nomes de som).
 
@@ -37,6 +37,17 @@ O que foi decidido, medido e corrigido está em [`references/exemplo-cena-piscin
 ![Cena de piscina: casal ao sol, cachorro atrás da bolinha e bola caindo na água](exemplos/cena-piscina.gif)
 
 *Gerado por `kit/examples/scene_pool.py`.*
+
+## Criador de personagem 24×24
+
+Homem ou mulher, cabelo, detalhe, tronco, pernas e cores, com preview que gira e mostra parado e andando. Uma folha por
+peça, montada em tempo real; as 868 combinações de peças são conferidas e uma opção que não muda nada na tela reprova.
+Como foi feito, o que ficou fraco e o que não foi testado:
+[`references/personagem-modular.md`](references/personagem-modular.md).
+
+![Criador de personagem 24×24 em Godot: troca de peças e cores, giro, parado e andando](exemplos/criador-24px.gif)
+
+*Gravado pelo próprio projeto `kit/godot_creator/` (gere antes com `python -I examples/creator24.py`).*
 
 ## Um jogo que já usa tudo isso
 
@@ -99,8 +110,16 @@ pasta `pixel-anim-vfx-kit/` com o `SKILL.md` na raiz dela.
 cd ~/.claude/skills/pixel-anim-vfx-kit/kit      # ou onde você clonou
 pip3 install pillow
 python3 -I examples/build_all.py        # deve terminar em: VALIDATION OK
-python3 -I tests/test_validator.py      # deve terminar em: DEFECTS CAUGHT 29/29
+python3 -I tests/test_validator.py      # deve terminar em: DEFECTS CAUGHT 34/34
+python3 -I tests/test_iso.py            # deve terminar em: ISO OK
+python3 -I tests/test_fast_paths.py # deve terminar em: FAST PATHS OK
+python3 -I tests/test_iso_terrain.py # deve terminar em: TERRAIN OK
+python3 -I tests/test_iso_rides.py # deve terminar em: RIDES OK
+python3 -I tests/test_iso_scenery.py # deve terminar em: SCENERY OK
+python3 -I tests/test_iso_parking.py # deve terminar em: PARKING OK
 python3 -I examples/demo_combat.py      # gera out/combat_basic_vs_polished.gif
+python3 -I examples/iso_park.py         # gera out/iso_park.png, .gif e iso_park_cam0..3.png (estilo Roller Coaster Tycoon)
+python3 -I examples/gallery.py          # gera out/gallery.html: todos os exemplos numa página só
 ```
 
 Os arquivos gerados vão para `kit/out/` (ignorado pelo git). Compare o GIF gerado com o de `exemplos/`. Se o
@@ -140,14 +159,20 @@ SKILL.md                  a skill
 references/               o método (leia a partir de receitas.md se tiver pressa)
 kit/
   pxkit/                  px.py  draw.py  rig.py  creature.py  weapons.py  runtime.py
-                          particles.py  vfxart.py  fx.py  feel.py  world.py  validate.py  compose.py  preview.py
+                          particles.py  vfxart.py  fx.py  feel.py  world.py  layers.py  validate.py  compose.py  preview.py
+                          iso.py (isométrico 2:1 estilo RCT: tiles, objetos em 4 vistas)
   data/                   palette.json  weapons.json  vfx.json  enemies.json  props.json
-  art/                    parts/*.px  props/*.px  creature/*.px  pool/*.px
+  art/                    parts/*.px  props/*.px  creature/*.px  pool/*.px  char24/*.px
   examples/               build_all.py  demo_combat.py  peek.py  peek_sheet.py  hero_anims.py  world_preview.py
                           shots_to_gif.py  composition_check.py  dog_anims.py  pool_art.py  scene_pool.py
-  tests/                  test_validator.py (planta 29 defeitos e exige que todos sejam pegos)
+                          creator24.py  creator24_parts.py
+                          iso_park.py  gallery.py  iso_terrain.py  iso_rides.py  iso_scenery.py  iso_parking.py
+  tests/                  test_validator.py (planta 34 defeitos e exige que todos sejam pegos)
+                          test_iso.py  test_fast_paths.py  test_iso_terrain.py  test_iso_rides.py
+                          test_iso_scenery.py  test_iso_parking.py
   godot/                  projeto-modelo Godot 4 (arena jogável); scripts/ é a porta do pxkit para o motor
-exemplos/                 resultado esperado (combate, elenco de personagens, composição da tela, cena de piscina)
+  godot_creator/          tela de criar personagem 24×24 (lê o que examples/creator24.py gera)
+exemplos/                 resultado esperado (combate, elenco, composição da tela, cena de piscina, criador 24×24)
 ```
 
 ## O que é e o que não é

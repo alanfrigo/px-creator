@@ -16,9 +16,11 @@ sys.path.insert(0, str(KIT / "examples"))
 
 from PIL import Image, ImageFilter
 
+import creator24
+import creator24_parts
 from build_all import build
 from dog_anims import anims as dog_poses, dog as make_dog
-from pxkit.palette import DATA
+from pxkit.palette import DATA, PALETTE
 from pxkit.validate import check_capture, validate_all
 
 
@@ -92,6 +94,13 @@ def main():
     def prop_silent(o, d):    edit_json(d / "props.json", lambda j: j["props"][2].__setitem__("material", "jelly"))
     def sliding_paws(o, d):   # the body advances 2 px less per pose than the planted paws were drawn for
         add_dog(o, {a: [replace(p, adv=p.adv - 2 if p.adv else 0) for p in v] for a, v in dog_poses().items()})
+    def iso_too_many_colors(o, d):
+        def f(im):
+            for i, c in enumerate(list(PALETTE.values())[:33]):   # 33 palette colours: over the iso budget of 32
+                im.putpixel((20 + i % 11, 20 + i // 11), c + (255,))
+        edit_png(o / "assets/iso/stall_red.png", f)
+    def iso_no_origin(o, d):
+        edit_json(o / "art_manifest.json", lambda j: j["sheets"]["iso/tree.png"].pop("origin"))
 
     defects = [
         ("alpha antialias pixel", antialias, "partial alpha"),
@@ -115,6 +124,8 @@ def main():
         ("prop pointing to a missing sheet", prop_no_sheet, "is not in the manifest"),
         ("prop whose material has no impact effect", prop_silent, "hits would be silent"),
         ("creature whose planted paws slide", sliding_paws, "planted paw slides"),
+        ("isometric frame with 33 colours", iso_too_many_colors, "colours (limit 32)"),
+        ("isometric sheet without an origin", iso_no_origin, "iso sheet without origin"),
     ]
     caught = 0
     for name, plant, needle in defects:
@@ -146,6 +157,45 @@ def main():
     print(("PASSED " if clean_ok else "FAILED ") + "clean nearest screenshot is accepted")
     caught += blur_caught
 
+    # the 24 px layered character: its own build (feet row declared in the manifest, "layer" sheets with empty frames)
+    base24 = work / "creator"
+    baked = creator24.write_game(base24)
+    clean24 = validate_all(base24, base24 / "data")
+    creator_ok = not clean24["errors"]
+    print(("PASSED " if creator_ok else "FAILED ") + "the 24 px layered character is accepted"
+          + ("" if creator_ok else f"   ({clean24['errors'][:2]})"))
+
+    def floating_24(o):
+        def f(im):
+            cell = im.crop((0, 0, 24, 24)); im.paste(Image.new("RGBA", (24, 24), (0, 0, 0, 0)), (0, 0)); im.paste(cell, (0, -1))
+        edit_png(o / "assets/char/default_m.png", f)
+
+    def empty_frame(o):     # only "layer" sheets may have one
+        edit_png(o / "assets/char/default_m.png", lambda im: im.paste(Image.new("RGBA", (24, 24), (0, 0, 0, 0)), (0, 0)))
+
+    creator_defects = [("24 px character floating above its declared feet row", floating_24, "expected 22"),
+                       ("empty frame in a character sheet", empty_frame, "is empty")]
+    for name, plant, needle in creator_defects:
+        out = work / ("c_" + str(abs(hash(name))))
+        shutil.copytree(base24, out)
+        plant(out)
+        rep = validate_all(out, out / "data")
+        hit = any(needle in e for e in rep["errors"])
+        caught += hit
+        print(("CAUGHT " if hit else "MISSED ") + name + ("" if hit else f"   (errors: {rep['errors'][:2]})"))
+
+    # an option that changes nothing on screen: the earring drawn BEFORE the hair disappears under it
+    buried = {d: [s for s in slots if s != "detailtop"] for d, slots in creator24_parts.ORDER.items()}
+    for slots in buried.values():
+        slots.insert(slots.index("hair"), "detailtop")
+    dead = [k for k, v in creator24.closest_options(baked, buried).items() if v[0] == 0]
+    visible = all(v[0] > 0 for v in creator24.closest_options(baked).values())
+    hit = ("f", "detail") in dead
+    caught += hit
+    print(("CAUGHT " if hit else "MISSED ") + "option with no visible effect (earring hidden under the hair)")
+    print(("PASSED " if visible else "FAILED ") + "every option as authored changes what is seen")
+    creator_ok = creator_ok and visible
+
     # screen composition: the clean test screen must pass, each planted composition defect must be reported
     import composition_check
     from composition_check import VARIANTS, build as build_screen
@@ -165,10 +215,10 @@ def main():
         hit = any(needle in e for e in found)
         caught += hit
         print(("CAUGHT " if hit else "MISSED ") + "screen: " + name + ("" if hit else f"   (found: {found[:2]})"))
-    total = len(defects) + 1 + comp_total
+    total = len(defects) + len(creator_defects) + 1 + 1 + comp_total     # +earring, +screenshot
     print(f"DEFECTS CAUGHT {caught}/{total}")
     shutil.rmtree(work, ignore_errors=True)
-    sys.exit(0 if caught == total and clean_ok and dog_ok else 1)
+    sys.exit(0 if caught == total and clean_ok and dog_ok and creator_ok else 1)
 
 
 if __name__ == "__main__":

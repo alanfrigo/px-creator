@@ -1,0 +1,60 @@
+# Overalls: the bib takes the bottom colour.
+size: 12x7
+legend:
+  K = ink
+  S = skin1
+  s = skin2
+  H = rust1
+  h = rust2
+  T = water1
+  t = water2
+  P = leaf1
+  p = leaf2
+frame: m_s
+............
+..KTPSSPTK..
+..KTPTTPTK..
+..KTPPPPtK..
+..KPPPPPPK..
+..KPPPPppK..
+............
+frame: m_n
+............
+..KTPTTPTK..
+..KTTPPTtK..
+..KTPTTPtK..
+..KPPPPPPK..
+..KPPPPppK..
+............
+frame: m_w
+............
+...KSTPTtK..
+...KTTPTtK..
+...KPPPTtK..
+...KPPPPpK..
+...KPPPppK..
+............
+frame: f_s
+............
+..KTPSSPTK..
+..KTPTTPTK..
+...KPPPpK...
+...KPPPpK...
+..KPPPPppK..
+............
+frame: f_n
+............
+..KTPTTPTK..
+..KTTPPTtK..
+...KPPPpK...
+...KPPPpK...
+..KPPPPppK..
+............
+frame: f_w
+............
+...KSTPTtK..
+..KTTTPTtK..
+...KPPPtK...
+...KPPPpK...
+...KPPPppK..
+............

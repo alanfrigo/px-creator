@@ -1,0 +1,60 @@
+# T-shirt.
+size: 12x7
+legend:
+  K = ink
+  S = skin1
+  s = skin2
+  H = rust1
+  h = rust2
+  T = water1
+  t = water2
+  P = leaf1
+  p = leaf2
+frame: m_s
+............
+..KTTSSTTK..
+..KTTTTTTK..
+..KTTTTTtK..
+..KTTTTTtK..
+..KTTTTttK..
+............
+frame: m_n
+............
+..KTTTTTTK..
+..KTTTTTTK..
+..KTTTTTtK..
+..KTTTTTtK..
+..KTTTTttK..
+............
+frame: m_w
+............
+...KSTTTtK..
+...KTTTTtK..
+...KTTTTtK..
+...KTTTTtK..
+...KTTTttK..
+............
+frame: f_s
+............
+..KTTSSTTK..
+..KTTTTTTK..
+...KTTTtK...
+...KTTTtK...
+..KTTTTttK..
+............
+frame: f_n
+............
+..KTTTTTTK..
+..KTTTTTTK..
+...KTTTtK...
+...KTTTtK...
+..KTTTTttK..
+............
+frame: f_w
+............
+...KSTTTtK..
+..KTTTTTtK..
+...KTTTtK...
+...KTTTtK...
+...KTTTttK..
+............
